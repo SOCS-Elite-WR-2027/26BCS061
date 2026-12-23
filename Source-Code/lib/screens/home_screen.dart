@@ -18,6 +18,7 @@ class HomeScreen extends StatelessWidget {
     required this.onSelectCategory,
     required this.onReplaySession,
     this.adaptiveSection,
+    this.onOpenPhraseLibrary,
   });
 
   final DashboardSummary summary;
@@ -25,6 +26,7 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<ScenarioCategory> onSelectCategory;
   final ValueChanged<RecentSessionItem> onReplaySession;
   final Widget? adaptiveSection;
+  final VoidCallback? onOpenPhraseLibrary;
 
   @override
   Widget build(BuildContext context) {
@@ -95,6 +97,16 @@ class HomeScreen extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           _ProgressCard(summary: summary),
           const SizedBox(height: AppSpacing.lg),
+
+          // Phrase library access
+          if (onOpenPhraseLibrary != null) ...[
+            OutlinedButton.icon(
+              onPressed: onOpenPhraseLibrary,
+              icon: const Icon(Icons.bookmark_border_rounded),
+              label: const Text('Browse phrase library'),
+            ),
+            const SizedBox(height: AppSpacing.lg),
+          ],
 
           // Scenario categories
           Text(

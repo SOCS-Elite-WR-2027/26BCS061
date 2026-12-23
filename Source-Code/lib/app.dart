@@ -5,9 +5,11 @@ import 'models/dialogue_message.dart';
 import 'models/scenario_category.dart';
 import 'screens/conversation_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/phrase_library_screen.dart';
 import 'services/scenario_repository.dart';
 import 'state/adaptive_practice_state.dart';
 import 'state/navigation_state.dart';
+import 'state/phrase_library_state.dart';
 import 'state/reflection_state.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
@@ -30,6 +32,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     scenarios: ScenarioRepository().getAll(),
   );
   final ReflectionState _reflections = ReflectionState();
+  final PhraseLibraryState _phrases = PhraseLibraryState();
   ThemeMode _themeMode = ThemeMode.system;
   bool _spokenPracticeEnabled = false;
 
@@ -38,6 +41,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     _nav.dispose();
     _adaptive.dispose();
     _reflections.dispose();
+    _phrases.dispose();
     super.dispose();
   }
 
@@ -181,6 +185,12 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                     state: _adaptive,
                     onStartScenario: _startSuggestedScenario,
                     onChooseNewScenario: _chooseNewScenario,
+                  ),
+                  onOpenPhraseLibrary: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (routeContext) =>
+                          PhraseLibraryScreen(state: _phrases),
+                    ),
                   ),
                 ),
                 _PracticeTabView(
