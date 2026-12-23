@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ae02c34] - 2026-12-23 18:57:38 IST
+
+- **Progression**: `49b24a8` --> `26b6b88` --> `ae02c34`
+- **Old Commit Hash**: `49b24a8`
+- **New Commit Hash**: `ae02c34`
+- **Timestamp (IST)**: `2026-12-23 18:57:38 IST`
+- **Commit Message**: `privacy and support`
+
+### Progression Summary
+Added a `PrivacySupportCard` clarifying BoundaryBuddy is educational (not therapy/diagnosis/emergency support) and encouraging trusted support or leaving unsafe/threatening situations.
+Strengthened Settings with a "Delete all local data" control and clearer copy that data stays on-device, with no background recording and no saved transcript audio.
+Updated spoken-practice and reflection UI copy to emphasise opt-in Start/Stop mic use, on-screen-only transcripts, and private deletable reflections.
+Kept data minimised by relying on existing local storage only and exposing explicit deletion/reset actions.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__18-35-20.log` (2621 bytes, updated 18:57:13 IST) shows VS Code/OpenCode activity including `git_add_.`, repeated commit-workflow command pastes while viewing `SKILL.md`, and the typed commit message `privacy_aand_support` (corrected).
+These keystrokes match this session's staging and commit workflow for privacy and support, though the log does not include the Dart source itself.
+This report combines the log context with direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [49b24a8] - 2026-12-23 18:50:27 IST
 
 - **Progression**: `e5b3d4d` --> `829ef6c` --> `49b24a8`
