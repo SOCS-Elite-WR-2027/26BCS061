@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 
 import '../models/practice_record.dart';
 import '../models/scenario_category.dart';
@@ -67,6 +67,13 @@ class ProgressState extends ChangeNotifier {
       reflectionNote: existing.reflectionNote,
       takeaway: existing.takeaway,
     );
+    await _persist();
+  }
+
+  /// Clears locally stored practice history. This does not affect the rest of
+  /// the app and there is no "lost streak" penalty.
+  Future<void> resetProgress() async {
+    _records.clear();
     await _persist();
   }
 

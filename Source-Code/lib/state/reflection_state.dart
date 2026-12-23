@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+﻿import 'package:flutter/foundation.dart';
 
 import '../models/session_reflection.dart';
 import '../services/reflection_progress_service.dart';
@@ -15,6 +15,13 @@ class ReflectionState extends ChangeNotifier {
   void addReflection(SessionReflection reflection) {
     if (!reflection.hasAnyContent) return;
     _reflections.add(reflection);
+    notifyListeners();
+  }
+
+  /// Clears in-memory reflections (used when the user resets local progress).
+  void clear() {
+    if (_reflections.isEmpty) return;
+    _reflections.clear();
     notifyListeners();
   }
 }

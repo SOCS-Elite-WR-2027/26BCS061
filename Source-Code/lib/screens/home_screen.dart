@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../models/dashboard_summary.dart';
 import '../models/scenario_category.dart';
@@ -19,6 +19,7 @@ class HomeScreen extends StatelessWidget {
     required this.onReplaySession,
     this.adaptiveSection,
     this.onOpenPhraseLibrary,
+    this.reminderCard,
   });
 
   final DashboardSummary summary;
@@ -27,6 +28,7 @@ class HomeScreen extends StatelessWidget {
   final ValueChanged<RecentSessionItem> onReplaySession;
   final Widget? adaptiveSection;
   final VoidCallback? onOpenPhraseLibrary;
+  final Widget? reminderCard;
 
   @override
   Widget build(BuildContext context) {
@@ -85,6 +87,9 @@ class HomeScreen extends StatelessWidget {
           // Assertive communication explainer
           const AssertiveIntroCard(),
           const SizedBox(height: AppSpacing.lg),
+
+          // Optional gentle reminder
+          if (reminderCard != null) reminderCard!,
 
           // Optional pressure-free adaptive suggestions
           if (adaptiveSection != null) adaptiveSection!,

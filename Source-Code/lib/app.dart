@@ -15,6 +15,7 @@ import 'state/practice_builder_state.dart';
 import 'state/phrase_library_state.dart';
 import 'state/progress_state.dart';
 import 'state/reflection_state.dart';
+import 'state/settings_state.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
 import 'widgets/adaptive_practice_card.dart';
@@ -41,13 +42,13 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   final PhraseLibraryState _phrases = PhraseLibraryState();
   final ProgressState _progress = ProgressState();
   final PracticeBuilderState _builder = PracticeBuilderState();
-  ThemeMode _themeMode = ThemeMode.system;
-  bool _spokenPracticeEnabled = false;
+  final SettingsState _settings = SettingsState();
 
   @override
   void initState() {
     super.initState();
     _progress.initialize();
+    _settings.initialize();
   }
 
   @override
@@ -58,6 +59,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     _phrases.dispose();
     _progress.dispose();
     _builder.dispose();
+    _settings.dispose();
     super.dispose();
   }
 
@@ -175,7 +177,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
         builder: (routeContext) => ConversationScreen(
           scenarioTitle: session.title,
           partnerName: partner,
-          enableSpokenPractice: _spokenPracticeEnabled,
+          enableSpokenPractice: _settings.spokenPracticeEnabled,
           initialMessages: [
             DialogueMessage(
               id: 'p1',
@@ -237,7 +239,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
         builder: (context) => ConversationScreen(
           scenarioTitle: 'Saying No - Warm-up',
           partnerName: 'Sam',
-          enableSpokenPractice: _spokenPracticeEnabled,
+          enableSpokenPractice: _settings.spokenPracticeEnabled,
           initialMessages: const [
             DialogueMessage(
               id: 'p1',
@@ -296,91 +298,107 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: AppStrings.appName,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: _themeMode,
-      home: ListenableBuilder(
-        listenable: _nav,
-        builder: (context, _) {
-          return Scaffold(
-            body: IndexedStack(
-              index: _nav.currentTab.index,
-              children: [
-                ListenableBuilder(
-                  listenable: _progress,
-                  builder: (context, _) => HomeScreen(
-                    summary: _homeSummary(),
-                    onStartPractice: () => _nav.startPractice(),
-                    onSelectCategory: _nav.openCategory,
-                    onReplaySession: (session) =>
-                        _nav.startPractice(title: session.scenarioTitle),
-                    adaptiveSection: AdaptivePracticeCard(
-                      state: _adaptive,
-                      onStartScenario: _startSuggestedScenario,
-                      onChooseNewScenario: _chooseNewScenario,
-                    ),
-                    onOpenPhraseLibrary: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (routeContext) =>
-                            PhraseLibraryScreen(state: _phrases),
+    return ListenableBuilder(
+      listenable: _settings,
+      builder: (context, _) {
+        return MaterialApp(
+          title: AppStrings.appName,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: _settings.themeMode,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            return MediaQuery(
+              data: media.copyWith(
+                textScaler: TextScaler.linear(_settings.textScale),
+              ),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: ListenableBuilder(
+            listenable: _nav,
+            builder: (context, _) {
+              return Scaffold(
+                body: IndexedStack(
+                  index: _nav.currentTab.index,
+                  children: [
+                    ListenableBuilder(
+                      listenable: _progress,
+                      builder: (context, _) => HomeScreen(
+                        summary: _homeSummary(),
+                        onStartPractice: () => _nav.startPractice(),
+                        onSelectCategory: _nav.openCategory,
+                        onReplaySession: (session) =>
+                            _nav.startPractice(title: session.scenarioTitle),
+                        adaptiveSection: AdaptivePracticeCard(
+                          state: _adaptive,
+                          onStartScenario: _startSuggestedScenario,
+                          onChooseNewScenario: _chooseNewScenario,
+                        ),
+                        onOpenPhraseLibrary: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (routeContext) =>
+                                PhraseLibraryScreen(state: _phrases),
+                          ),
+                        ),
+                        reminderCard: _GentleReminderCard(
+                          settings: _settings,
+                          onOpenSettings: () => _nav.selectTab(AppTab.settings),
+                        ),
                       ),
                     ),
-                  ),
+                    _PracticeTabView(
+                      nav: _nav,
+                      spokenPracticeEnabled: _settings.spokenPracticeEnabled,
+                      onOpenControls: () => _openSessionControls(context),
+                      onOpenDemo: () => _openConversationDemo(context),
+                      onOpenBuilder: () => _openPracticeBuilder(context),
+                      onEndAndReflect: _endSessionWithReflection,
+                    ),
+                    _ProgressTabView(
+                      reflections: _reflections,
+                      progress: _progress,
+                    ),
+                    _SettingsTabView(
+                      settings: _settings,
+                      progress: _progress,
+                      reflections: _reflections,
+                    ),
+                  ],
                 ),
-                _PracticeTabView(
-                  nav: _nav,
-                  spokenPracticeEnabled: _spokenPracticeEnabled,
-                  onOpenControls: () => _openSessionControls(context),
-                  onOpenDemo: () => _openConversationDemo(context),
-                  onOpenBuilder: () => _openPracticeBuilder(context),
-                  onEndAndReflect: _endSessionWithReflection,
+                bottomNavigationBar: NavigationBar(
+                  selectedIndex: _nav.currentTab.index,
+                  onDestinationSelected: (index) =>
+                      _nav.selectTab(AppTab.values[index]),
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home_rounded),
+                      label: 'Home',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.chat_bubble_outline_rounded),
+                      selectedIcon: Icon(Icons.chat_bubble_rounded),
+                      label: 'Practice',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.insights_outlined),
+                      selectedIcon: Icon(Icons.insights_rounded),
+                      label: 'Progress',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.settings_outlined),
+                      selectedIcon: Icon(Icons.settings_rounded),
+                      label: 'Settings',
+                    ),
+                  ],
                 ),
-                _ProgressTabView(
-                  reflections: _reflections,
-                  progress: _progress,
-                ),
-                _SettingsTabView(
-                  themeMode: _themeMode,
-                  spokenPracticeEnabled: _spokenPracticeEnabled,
-                  onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
-                  onSpokenPracticeChanged: (value) =>
-                      setState(() => _spokenPracticeEnabled = value),
-                ),
-              ],
-            ),
-            bottomNavigationBar: NavigationBar(
-              selectedIndex: _nav.currentTab.index,
-              onDestinationSelected: (index) =>
-                  _nav.selectTab(AppTab.values[index]),
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home_rounded),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.chat_bubble_outline_rounded),
-                  selectedIcon: Icon(Icons.chat_bubble_rounded),
-                  label: 'Practice',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.insights_outlined),
-                  selectedIcon: Icon(Icons.insights_rounded),
-                  label: 'Progress',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.settings_outlined),
-                  selectedIcon: Icon(Icons.settings_rounded),
-                  label: 'Settings',
-                ),
-              ],
-            ),
-          );
-        },
-      ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 }
@@ -596,85 +614,300 @@ class _ProgressTabView extends StatelessWidget {
   }
 }
 
-class _SettingsTabView extends StatelessWidget {
-  const _SettingsTabView({
-    required this.themeMode,
-    required this.spokenPracticeEnabled,
-    required this.onThemeModeChanged,
-    required this.onSpokenPracticeChanged,
+class _GentleReminderCard extends StatelessWidget {
+  const _GentleReminderCard({
+    required this.settings,
+    required this.onOpenSettings,
   });
 
-  final ThemeMode themeMode;
-  final bool spokenPracticeEnabled;
-  final ValueChanged<ThemeMode> onThemeModeChanged;
-  final ValueChanged<bool> onSpokenPracticeChanged;
+  final SettingsState settings;
+  final VoidCallback onOpenSettings;
+
+  String _formatTime(TimeOfDay time) {
+    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final suffix = time.period == DayPeriod.am ? 'AM' : 'PM';
+    return '$hour:$minute $suffix';
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final enabled = settings.remindersEnabled;
+    final time = _formatTime(settings.reminderTime);
 
-    return SafeArea(
-      child: ListView(
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppSpacing.md),
+      child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          Text('Settings', style: theme.textTheme.headlineSmall),
-          const SizedBox(height: AppSpacing.md),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Appearance', style: theme.textTheme.titleMedium),
-                  const SizedBox(height: AppSpacing.sm),
-                  SegmentedButton<ThemeMode>(
-                    segments: const [
-                      ButtonSegment(
-                        value: ThemeMode.system,
-                        label: Text('System'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.light,
-                        label: Text('Light'),
-                      ),
-                      ButtonSegment(
-                        value: ThemeMode.dark,
-                        label: Text('Dark'),
-                      ),
-                    ],
-                    selected: {themeMode},
-                    onSelectionChanged: (selection) =>
-                        onThemeModeChanged(selection.first),
-                  ),
-                ],
-              ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.notifications_none_rounded,
+              color: scheme.primary,
             ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Practice options', style: theme.textTheme.titleMedium),
+                  Text(
+                    enabled ? 'Gentle reminder on' : 'Gentle practice reminders',
+                    style: theme.textTheme.titleSmall,
+                  ),
                   const SizedBox(height: AppSpacing.xs),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('Spoken practice (opt-in)'),
-                    subtitle: const Text(
-                      'Shows microphone controls and an editable transcript. '
-                      'Wording feedback uses transcript text only; no vocal tone or emotion is inferred. '
-                      'You can always type instead.',
+                  Text(
+                    enabled
+                        ? 'A friendly nudge around $time, only if you want it. No streaks, no pressure.'
+                        : 'If it helps, you can set an optional reminder. No streaks or guilt.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
                     ),
-                    value: spokenPracticeEnabled,
-                    onChanged: onSpokenPracticeChanged,
                   ),
                 ],
               ),
             ),
+            TextButton(
+              onPressed: onOpenSettings,
+              child: Text(enabled ? 'Change' : 'Set up'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SettingsTabView extends StatelessWidget {
+  const _SettingsTabView({
+    required this.settings,
+    required this.progress,
+    required this.reflections,
+  });
+
+  final SettingsState settings;
+  final ProgressState progress;
+  final ReflectionState reflections;
+
+  String _formatTime(TimeOfDay time) {
+    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
+    final minute = time.minute.toString().padLeft(2, '0');
+    final suffix = time.period == DayPeriod.am ? 'AM' : 'PM';
+    return '$hour:$minute $suffix';
+  }
+
+  Future<void> _pickReminderTime(BuildContext context) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: settings.reminderTime,
+      helpText: 'Choose a gentle reminder time',
+    );
+    if (picked != null) {
+      await settings.setReminderTime(picked);
+    }
+  }
+
+  Future<void> _confirmResetProgress(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset local progress?'),
+        content: const Text(
+          'This clears saved practice records and confidence check-ins on this device. '
+          'You can always start again when you feel ready. There is no penalty or lost streak.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Reset progress'),
           ),
         ],
+      ),
+    );
+    if (confirmed == true) {
+      await progress.resetProgress();
+      reflections.clear();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Local progress was cleared. You can start fresh anytime.'),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return SafeArea(
+      child: ListenableBuilder(
+        listenable: settings,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            Text('Settings', style: theme.textTheme.headlineSmall),
+            const SizedBox(height: AppSpacing.md),
+
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Appearance', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.sm),
+                    SegmentedButton<ThemeMode>(
+                      segments: const [
+                        ButtonSegment(
+                          value: ThemeMode.system,
+                          label: Text('System'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.light,
+                          label: Text('Light'),
+                        ),
+                        ButtonSegment(
+                          value: ThemeMode.dark,
+                          label: Text('Dark'),
+                        ),
+                      ],
+                      selected: {settings.themeMode},
+                      onSelectionChanged: (selection) =>
+                          settings.setThemeMode(selection.first),
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    Text('Text size', style: theme.textTheme.titleSmall),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Make text easier to read. This applies across the app.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Slider(
+                      value: settings.textScale,
+                      min: 0.9,
+                      max: 1.4,
+                      divisions: 5,
+                      label: '${(settings.textScale * 100).round()}%',
+                      onChanged: (value) => settings.setTextScale(value),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Smaller', style: theme.textTheme.bodySmall),
+                        Text('${(settings.textScale * 100).round()}%',
+                            style: theme.textTheme.labelMedium),
+                        Text('Larger', style: theme.textTheme.bodySmall),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Practice options', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Spoken practice (opt-in)'),
+                      subtitle: const Text(
+                        'Shows microphone controls and an editable transcript. '
+                        'Wording feedback uses transcript text only; no vocal tone or emotion is inferred. '
+                        'You can always type instead.',
+                      ),
+                      value: settings.spokenPracticeEnabled,
+                      onChanged: settings.setSpokenPracticeEnabled,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Gentle reminders', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Optional, kind nudges to practise when it suits you. '
+                      'No streaks, no missed-day penalties, and no guilt.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    SwitchListTile.adaptive(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Enable reminders'),
+                      subtitle: Text(
+                        settings.remindersEnabled
+                            ? 'Reminder time: ${_formatTime(settings.reminderTime)} (local)'
+                            : 'Reminders are off.',
+                      ),
+                      value: settings.remindersEnabled,
+                      onChanged: settings.setRemindersEnabled,
+                    ),
+                    if (settings.remindersEnabled)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _pickReminderTime(context),
+                          icon: const Icon(Icons.schedule_rounded),
+                          label: Text('Change time (${_formatTime(settings.reminderTime)})'),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.md),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Your data', style: theme.textTheme.titleMedium),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'Your practice data stays on this device. You can reset it anytime with no penalty.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    OutlinedButton.icon(
+                      onPressed: () => _confirmResetProgress(context),
+                      icon: const Icon(Icons.restart_alt_rounded),
+                      label: const Text('Reset progress'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
