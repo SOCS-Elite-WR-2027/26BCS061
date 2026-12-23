@@ -10,6 +10,7 @@ import 'services/scenario_repository.dart';
 import 'state/adaptive_practice_state.dart';
 import 'state/navigation_state.dart';
 import 'state/phrase_library_state.dart';
+import 'state/progress_state.dart';
 import 'state/reflection_state.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
@@ -17,6 +18,8 @@ import 'widgets/adaptive_practice_card.dart';
 import 'widgets/reflection_progress_card.dart';
 import 'widgets/session_controls_sheet.dart';
 import 'widgets/session_reflection_sheet.dart';
+import 'widgets/skills_summary_card.dart';
+import 'widgets/weekly_practice_card.dart';
 
 /// Root widget for BoundaryBuddy with persistent 4-tab navigation.
 class BoundaryBuddyApp extends StatefulWidget {
@@ -33,8 +36,15 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   );
   final ReflectionState _reflections = ReflectionState();
   final PhraseLibraryState _phrases = PhraseLibraryState();
+  final ProgressState _progress = ProgressState();
   ThemeMode _themeMode = ThemeMode.system;
   bool _spokenPracticeEnabled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _progress.initialize();
+  }
 
   @override
   void dispose() {
@@ -42,6 +52,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     _adaptive.dispose();
     _reflections.dispose();
     _phrases.dispose();
+    _progress.dispose();
     super.dispose();
   }
 
@@ -60,6 +71,30 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     _nav.openCategory(goalCategory ?? ScenarioCategory.sayingNo);
   }
 
+  DashboardSummary _homeSummary() {
+    final records = _progress.records;
+    final recent = [...records]
+      ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
+    return DashboardSummary(
+      completedSessions: records.length,
+      categoriesPractised: records.map((r) => r.category).toSet().length,
+      totalCategories: ScenarioCategory.values.length,
+      recentSessions: [
+        for (final record in recent.take(3))
+          RecentSessionItem(
+            id: record.scenarioId,
+            scenarioTitle: record.scenarioTitle,
+            category: record.category,
+            dateLabel:
+                '${record.completedAt.day}/${record.completedAt.month}',
+            takeaway: record.takeaway.isEmpty
+                ? 'Completed practice session.'
+                : record.takeaway,
+          ),
+      ],
+    );
+  }
+
   Future<void> _openReflectionSheet(String scenarioTitle) async {
     final reflection = await showSessionReflectionSheet(
       context,
@@ -67,6 +102,17 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     );
     if (!mounted || reflection == null) return;
     _reflections.addReflection(reflection);
+    final matched = _adaptive.scenarios
+        .where((item) => item.title == scenarioTitle)
+        .firstOrNull;
+    _progress.recordSession(
+      scenarioId: matched?.id ?? scenarioTitle,
+      scenarioTitle: matched?.title ?? scenarioTitle,
+      category: matched?.category ?? ScenarioCategory.sayingNo,
+      confidenceRating: reflection.confidenceRating,
+      reflectionNote: reflection.reflectionNote,
+      takeaway: reflection.takeaway,
+    );
   }
 
   Future<void> _endSessionWithReflection() async {
@@ -175,21 +221,24 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
             body: IndexedStack(
               index: _nav.currentTab.index,
               children: [
-                HomeScreen(
-                  summary: DashboardSummary.empty,
-                  onStartPractice: () => _nav.startPractice(),
-                  onSelectCategory: _nav.openCategory,
-                  onReplaySession: (session) =>
-                      _nav.startPractice(title: session.scenarioTitle),
-                  adaptiveSection: AdaptivePracticeCard(
-                    state: _adaptive,
-                    onStartScenario: _startSuggestedScenario,
-                    onChooseNewScenario: _chooseNewScenario,
-                  ),
-                  onOpenPhraseLibrary: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (routeContext) =>
-                          PhraseLibraryScreen(state: _phrases),
+                ListenableBuilder(
+                  listenable: _progress,
+                  builder: (context, _) => HomeScreen(
+                    summary: _homeSummary(),
+                    onStartPractice: () => _nav.startPractice(),
+                    onSelectCategory: _nav.openCategory,
+                    onReplaySession: (session) =>
+                        _nav.startPractice(title: session.scenarioTitle),
+                    adaptiveSection: AdaptivePracticeCard(
+                      state: _adaptive,
+                      onStartScenario: _startSuggestedScenario,
+                      onChooseNewScenario: _chooseNewScenario,
+                    ),
+                    onOpenPhraseLibrary: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (routeContext) =>
+                            PhraseLibraryScreen(state: _phrases),
+                      ),
                     ),
                   ),
                 ),
@@ -200,7 +249,10 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                   onOpenDemo: () => _openConversationDemo(context),
                   onEndAndReflect: _endSessionWithReflection,
                 ),
-                _ProgressTabView(reflections: _reflections),
+                _ProgressTabView(
+                  reflections: _reflections,
+                  progress: _progress,
+                ),
                 _SettingsTabView(
                   themeMode: _themeMode,
                   spokenPracticeEnabled: _spokenPracticeEnabled,
@@ -411,42 +463,31 @@ class _PracticeTabView extends StatelessWidget {
 }
 
 class _ProgressTabView extends StatelessWidget {
-  const _ProgressTabView({required this.reflections});
+  const _ProgressTabView({
+    required this.reflections,
+    required this.progress,
+  });
 
   final ReflectionState reflections;
+  final ProgressState progress;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
 
     return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        children: [
-          Text('Progress', style: theme.textTheme.headlineSmall),
-          const SizedBox(height: AppSpacing.md),
-          ReflectionProgressCard(state: reflections),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              child: Row(
-                children: [
-                  Icon(Icons.history_rounded, color: scheme.primary),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Text(
-                      'Completed sessions, streaks, and replays will appear here as progress tracking grows.',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+      child: ListenableBuilder(
+        listenable: progress,
+        builder: (context, _) => ListView(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          children: [
+            Text('Progress', style: theme.textTheme.headlineSmall),
+            const SizedBox(height: AppSpacing.md),
+            WeeklyPracticeCard(weeklySummaries: progress.weeklySummaries()),
+            SkillsSummaryCard(overview: progress.overview),
+            ReflectionProgressCard(state: reflections),
+          ],
+        ),
       ),
     );
   }

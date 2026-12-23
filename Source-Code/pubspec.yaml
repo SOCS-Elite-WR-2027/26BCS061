@@ -10,6 +10,7 @@ dependencies:
   flutter:
     sdk: flutter
   speech_to_text: ^7.0.0
+  shared_preferences: ^2.3.0
 
 dev_dependencies:
   flutter_test:
