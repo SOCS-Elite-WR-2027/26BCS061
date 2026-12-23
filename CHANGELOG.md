@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [5a31025] - 2026-12-23 15:13:50 IST
+
+- **Progression**: `07adde5` --> `45b3904` --> `5a31025`
+- **Old Commit Hash**: `07adde5`
+- **New Commit Hash**: `5a31025`
+- **Timestamp (IST)**: `2026-12-23 15:13:50 IST`
+- **Commit Message**: `session reflection`
+
+### Progression Summary
+Added `SessionReflection` with an optional 1-5 self-rating, a short reflection note, and one practical takeaway.
+Added `ReflectionProgressService` to compare only the user's own ratings over time, with an explicit disclaimer that ratings do not measure real-world ability or mental health.
+Added `ReflectionState`, `SessionReflectionSheet` (Save or Skip), and `ReflectionProgressCard` for the Progress tab.
+Wired an "End session and reflect" action and an exit-time reflection prompt into `app.dart`.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__15-00-18.log` (671 bytes, updated 15:12:41 IST) shows VS Code/OpenCode `git add .`, the earlier commit message `optional spoken practice`, and a paste of `/run commit-progression-changelog-builder` while viewing `SKILL.md`.
+This matches this session's staging and commit workflow for session reflection, though the log does not contain the Dart source itself.
+The report is therefore based on the keystroke context plus direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [07adde5] - 2026-12-23 15:06:43 IST
 
 - **Progression**: `e1e7064` --> `ce7291f` --> `07adde5`
