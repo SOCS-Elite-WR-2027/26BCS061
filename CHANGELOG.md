@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e1e7064] - 2026-12-23 14:55:04 IST
+
+- **Progression**: `fe280ce` --> `1bbbd01` --> `e1e7064`
+- **Old Commit Hash**: `fe280ce`
+- **New Commit Hash**: `e1e7064`
+- **Timestamp (IST)**: `2026-12-23 14:55:04 IST`
+- **Commit Message**: `optional spoken practice`
+
+### Progression Summary
+Added opt-in spoken practice with `speech_to_text` declared in `Source-Code/pubspec.yaml` and wrapped by `SpeechInputService` for graceful errors.
+Added `SpokenPracticePanel` with visible Start/Stop microphone controls and an editable transcript plus a Settings opt-in toggle in `app.dart`.
+`ConversationScreen` now sends transcript text to `ToneWordingEvaluator` and `FreeTextAnalyzer` for wording feedback only, never inferring vocal tone or emotion.
+Typed text remains the complete, always-available fallback with accessibility labels added in `app_strings.dart`.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__14-00-00.log` (4252 bytes, updated 14:49:35 IST) shows VS Code/OpenCode activity running the commit workflow for the previous wording-feedback step and continuing in this session.
+It captures commands such as `git add .` and `run commit-progression-changelog-builder`, matching this session's staging and commit activity for optional spoken practice.
+The log does not include the Dart source itself, so this report combines the keystroke context with direct inspection of the committed files.
+No newer non-empty log was present; earlier logs are smaller and from before this OpenCode session.
+
+---
+
 ## [fe280ce] - 2026-12-23 14:27:15 IST
 
 - **Progression**: `b680731` --> `46c0446` --> `fe280ce`
