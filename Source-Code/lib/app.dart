@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'models/dashboard_summary.dart';
+import 'models/dialogue_message.dart';
+import 'screens/conversation_screen.dart';
 import 'screens/home_screen.dart';
 import 'state/navigation_state.dart';
 import 'theme/app_strings.dart';
@@ -18,6 +20,7 @@ class BoundaryBuddyApp extends StatefulWidget {
 class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   final NavigationState _nav = NavigationState();
   ThemeMode _themeMode = ThemeMode.system;
+  bool _spokenPracticeEnabled = false;
 
   @override
   void dispose() {
@@ -45,6 +48,68 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     }
   }
 
+  void _openConversationDemo(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (context) => ConversationScreen(
+          scenarioTitle: 'Saying No — Warm-up',
+          partnerName: 'Sam',
+          enableSpokenPractice: _spokenPracticeEnabled,
+          initialMessages: const [
+            DialogueMessage(
+              id: 'p1',
+              sender: DialogueSender.partner,
+              speakerName: 'Sam',
+              text:
+                  'Hey, could you cover my shift tonight? I know it is last minute.',
+            ),
+          ],
+          choices: const [
+            ResponseChoice(
+              id: 'c1',
+              label: 'I can\'t cover tonight, but I hope you can find someone.',
+              toneTag: 'Clear and kind',
+              nextPartnerReply: 'Thanks for being honest. I\'ll ask around.',
+              feedback: FeedbackItem(
+                toneSummary: 'Clear and respectful',
+                whatWorked:
+                    'You said no directly and kept the message respectful.',
+                alternativePhrase:
+                    'I\'m not available tonight, so I can\'t cover this shift.',
+              ),
+            ),
+            ResponseChoice(
+              id: 'c2',
+              label: 'I\'m not available tonight. I can help you look tomorrow.',
+              toneTag: 'Boundary + option',
+              nextPartnerReply: 'That would help. Thanks for offering what works.',
+              feedback: FeedbackItem(
+                toneSummary: 'Firm with a small offer',
+                whatWorked:
+                    'You protected your boundary and offered only what you can do.',
+                alternativePhrase:
+                    'I can\'t do tonight. If it helps, I can check schedules tomorrow.',
+              ),
+            ),
+          ],
+          onPause: () {
+            Navigator.of(context).pop();
+            _nav.pauseSession();
+          },
+          onRestart: () {
+            Navigator.of(context).pop();
+            _nav.restartSession();
+            _openConversationDemo(this.context);
+          },
+          onExit: () {
+            Navigator.of(context).pop();
+            _nav.exitSession();
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -69,7 +134,9 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                 ),
                 _PracticeTabView(
                   nav: _nav,
+                  spokenPracticeEnabled: _spokenPracticeEnabled,
                   onOpenControls: () => _openSessionControls(context),
+                  onOpenDemo: () => _openConversationDemo(context),
                 ),
                 const _SimplePlaceholderTab(
                   title: 'Progress',
@@ -79,7 +146,10 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                 ),
                 _SettingsTabView(
                   themeMode: _themeMode,
+                  spokenPracticeEnabled: _spokenPracticeEnabled,
                   onThemeModeChanged: (mode) => setState(() => _themeMode = mode),
+                  onSpokenPracticeChanged: (value) =>
+                      setState(() => _spokenPracticeEnabled = value),
                 ),
               ],
             ),
@@ -120,11 +190,15 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
 class _PracticeTabView extends StatelessWidget {
   const _PracticeTabView({
     required this.nav,
+    required this.spokenPracticeEnabled,
     required this.onOpenControls,
+    required this.onOpenDemo,
   });
 
   final NavigationState nav;
+  final bool spokenPracticeEnabled;
   final VoidCallback onOpenControls;
+  final VoidCallback onOpenDemo;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +251,16 @@ class _PracticeTabView extends StatelessWidget {
                         onPressed: () => nav.startPractice(),
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: const Text('Start practice'),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      OutlinedButton.icon(
+                        onPressed: onOpenDemo,
+                        icon: const Icon(Icons.forum_outlined),
+                        label: Text(
+                          spokenPracticeEnabled
+                              ? 'Open conversation demo (spoken practice on)'
+                              : 'Open conversation demo',
+                        ),
                       ),
                     ],
                   ),
@@ -244,6 +328,12 @@ class _PracticeTabView extends StatelessWidget {
                           ),
                         ],
                       ),
+                      const SizedBox(height: AppSpacing.sm),
+                      TextButton.icon(
+                        onPressed: onOpenDemo,
+                        icon: const Icon(Icons.forum_outlined),
+                        label: const Text('Open conversation demo'),
+                      ),
                     ],
                   ),
                 ),
@@ -308,11 +398,15 @@ class _SimplePlaceholderTab extends StatelessWidget {
 class _SettingsTabView extends StatelessWidget {
   const _SettingsTabView({
     required this.themeMode,
+    required this.spokenPracticeEnabled,
     required this.onThemeModeChanged,
+    required this.onSpokenPracticeChanged,
   });
 
   final ThemeMode themeMode;
+  final bool spokenPracticeEnabled;
   final ValueChanged<ThemeMode> onThemeModeChanged;
+  final ValueChanged<bool> onSpokenPracticeChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -350,6 +444,30 @@ class _SettingsTabView extends StatelessWidget {
                     selected: {themeMode},
                     onSelectionChanged: (selection) =>
                         onThemeModeChanged(selection.first),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Practice options', style: theme.textTheme.titleMedium),
+                  const SizedBox(height: AppSpacing.xs),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('Spoken practice (opt-in)'),
+                    subtitle: const Text(
+                      'Shows microphone controls and an editable transcript. '
+                      'Wording feedback uses transcript text only; no vocal tone or emotion is inferred. '
+                      'You can always type instead.',
+                    ),
+                    value: spokenPracticeEnabled,
+                    onChanged: onSpokenPracticeChanged,
                   ),
                 ],
               ),

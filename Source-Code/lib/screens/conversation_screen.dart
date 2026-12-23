@@ -1,14 +1,20 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../models/dialogue_message.dart';
+import '../services/free_text_analyzer.dart';
+import '../services/speech_input_service.dart';
+import '../services/tone_wording_evaluator.dart';
+import '../theme/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/dialogue_bubble.dart';
 import '../widgets/feedback_panel.dart';
 import '../widgets/session_controls_sheet.dart';
+import '../widgets/spoken_practice_panel.dart';
+import '../widgets/wording_feedback_card.dart';
 
 /// Virtual partner chat screen with readable bubbles, suggested response
-/// choices, custom text input with keyboard submit, pause button, and a
-/// separate non-judgmental feedback panel.
+/// choices, custom text input, optional opt-in speech-to-text transcript,
+/// pause button, and separate non-judgmental feedback panels.
 class ConversationScreen extends StatefulWidget {
   const ConversationScreen({
     super.key,
@@ -19,6 +25,7 @@ class ConversationScreen extends StatefulWidget {
     required this.onPause,
     required this.onRestart,
     required this.onExit,
+    this.enableSpokenPractice = false,
   });
 
   final String scenarioTitle;
@@ -28,6 +35,7 @@ class ConversationScreen extends StatefulWidget {
   final VoidCallback onPause;
   final VoidCallback onRestart;
   final VoidCallback onExit;
+  final bool enableSpokenPractice;
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -35,14 +43,70 @@ class ConversationScreen extends StatefulWidget {
 
 class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _inputController = TextEditingController();
+  final TextEditingController _transcriptController = TextEditingController();
   final FocusNode _inputFocusNode = FocusNode();
-  late final List<DialogueMessage> _messages =
-      List.of(widget.initialMessages);
+  final SpeechInputService _speech = SpeechInputService();
+
+  late final List<DialogueMessage> _messages = List.of(widget.initialMessages);
   FeedbackItem? _activeFeedback;
+  ToneWordingFeedback? _wordingFeedback;
+  bool _speechSupported = false;
+  bool _isListening = false;
+  String _speechStatus = 'Microphone off. You can type anytime.';
+
+  @override
+  void initState() {
+    super.initState();
+    _transcriptController.addListener(() => setState(() {}));
+    if (widget.enableSpokenPractice) {
+      _initSpeech();
+    }
+  }
+
+  Future<void> _initSpeech() async {
+    final available = await _speech.initialize(
+      onStatus: (status) {
+        if (!mounted) return;
+        setState(() {
+          _isListening = _speech.isListening;
+          _speechStatus = _statusLabel(status);
+        });
+      },
+      onError: (error) {
+        if (!mounted) return;
+        setState(() {
+          _isListening = false;
+          _speechStatus = 'Speech-to-text unavailable: $error. Typing still works.';
+        });
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _speechSupported = available;
+      _speechStatus = available
+          ? 'Microphone ready. Tap Start mic to dictate, then edit if needed.'
+          : 'Speech-to-text is not supported on this device. You can keep typing your reply.';
+    });
+  }
+
+  String _statusLabel(String status) {
+    switch (status) {
+      case 'listening':
+        return 'Listening... tap Stop when you are done.';
+      case 'notListening':
+        return 'Microphone off. You can edit the transcript or type below.';
+      case 'done':
+        return 'Transcript ready. Review/edit it, then use it or type your reply.';
+      default:
+        return 'Speech status: $status. Typing still works.';
+    }
+  }
 
   @override
   void dispose() {
+    _speech.cancel();
     _inputController.dispose();
+    _transcriptController.dispose();
     _inputFocusNode.dispose();
     super.dispose();
   }
@@ -74,6 +138,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ),
       );
       _activeFeedback = choice.feedback;
+      _wordingFeedback = null;
       if (choice.nextPartnerReply != null) {
         _messages.add(
           DialogueMessage(
@@ -87,10 +152,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
     });
   }
 
-  void _sendCustomReply() {
-    final text = _inputController.text.trim();
+  void _sendText(String rawText, {required String sourceLabel}) {
+    final text = rawText.trim();
     if (text.isEmpty) return;
-    _inputController.clear();
+
+    final analysis = FreeTextAnalyzer.analyze(text);
+    final wording = ToneWordingEvaluator.evaluate(text);
+
     setState(() {
       _messages.add(
         DialogueMessage(
@@ -100,15 +168,62 @@ class _ConversationScreenState extends State<ConversationScreen> {
           text: text,
         ),
       );
-      _activeFeedback = const FeedbackItem(
-        toneSummary: 'Your own words',
-        whatWorked:
-            'Practising in your own voice makes boundaries feel more natural in real life.',
-        alternativePhrase:
-            'I hear that this matters to you, and I still cannot take it on tonight.',
-      );
+      _activeFeedback = analysis.feedback;
+      _wordingFeedback = wording;
+      _speechStatus = sourceLabel;
     });
     _inputFocusNode.requestFocus();
+  }
+
+  void _sendCustomReply() {
+    final text = _inputController.text.trim();
+    if (text.isEmpty) return;
+    _inputController.clear();
+    _sendText(text, sourceLabel: 'Typed reply sent. You can keep typing anytime.');
+  }
+
+  void _useTranscript() {
+    final text = _transcriptController.text.trim();
+    if (text.isEmpty) return;
+    _sendText(
+      text,
+      sourceLabel:
+          'Transcript used for wording feedback only. No vocal tone or emotion was inferred.',
+    );
+  }
+
+  Future<void> _toggleListening() async {
+    if (!_speechSupported) return;
+    if (_isListening) {
+      await _speech.stopListening();
+      if (!mounted) return;
+      setState(() {
+        _isListening = false;
+        _speechStatus = 'Microphone off. Review/edit the transcript before sending.';
+      });
+      return;
+    }
+
+    setState(() {
+      _speechStatus = 'Listening... speak in your own words.';
+      _isListening = true;
+    });
+    await _speech.startListening(
+      onResult: (result) {
+        if (!mounted) return;
+        setState(() {
+          _transcriptController.value = TextEditingValue(
+            text: result.recognizedWords,
+            selection: TextSelection.collapsed(offset: result.recognizedWords.length),
+          );
+          if (result.finalResult) {
+            _isListening = false;
+            _speechStatus =
+                'Transcript ready. Edit if needed, then tap "Use transcript".';
+          }
+        });
+      },
+    );
   }
 
   @override
@@ -145,7 +260,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Readable conversation transcript
             Expanded(
               child: ListView.builder(
                 padding: const EdgeInsets.all(AppSpacing.md),
@@ -154,15 +268,35 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     DialogueBubble(message: _messages[index]),
               ),
             ),
-
-            // Separate supportive feedback panel
             if (_activeFeedback != null)
               FeedbackPanel(
                 feedback: _activeFeedback!,
                 onDismiss: () => setState(() => _activeFeedback = null),
               ),
-
-            // Suggested response choices
+            if (_wordingFeedback != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  0,
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                ),
+                child: WordingFeedbackCard(
+                  feedback: _wordingFeedback!,
+                  onDisagree: () => setState(() => _wordingFeedback = null),
+                  onSkip: () => setState(() => _wordingFeedback = null),
+                ),
+              ),
+            SpokenPracticePanel(
+              enabled: widget.enableSpokenPractice,
+              isListening: _isListening,
+              isSupported: _speechSupported,
+              statusMessage: _speechStatus,
+              transcriptController: _transcriptController,
+              onToggleListening: _toggleListening,
+              onTranscriptChanged: (_) => setState(() {}),
+              onUseTranscript: _useTranscript,
+            ),
             if (widget.choices.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -194,8 +328,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   ],
                 ),
               ),
-
-            // Custom text input with accessible keyboard controls
             Container(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -222,6 +354,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         onSubmitted: (_) => _sendCustomReply(),
                         decoration: const InputDecoration(
                           hintText: 'Or type your own reply...',
+                          helperText: 'Text input is always available.',
                         ),
                       ),
                     ),
@@ -229,7 +362,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   IconButton.filled(
                     onPressed: _sendCustomReply,
-                    tooltip: 'Send reply',
+                    tooltip: AppStrings.sendReplyLabel,
                     icon: const Icon(Icons.send_rounded),
                     style: IconButton.styleFrom(
                       minimumSize: const Size(
