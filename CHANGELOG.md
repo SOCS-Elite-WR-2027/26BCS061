@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0c3615e] - 2026-12-23 13:27:00 IST
+
+- **Progression**: `033da7f` --> `99b8534` --> `0c3615e`
+- **Old Commit Hash**: `033da7f`
+- **New Commit Hash**: `0c3615e`
+- **Timestamp (IST)**: `2026-12-23 13:27:00 IST`
+- **Commit Message**: `Scripted scenario content`
+
+### Progression Summary
+Added pure-Dart branching dialogue script models and content for BoundaryBuddy under `Source-Code/lib/`.
+Created `DialogueNode` and `DialogueOption` (`models/dialogue_node.dart`) with speaker prompts, options, next-node links, feedback, and terminal closing notes.
+Created `ScriptedScenarios` (`data/scripted_scenarios.dart`) with three original, stereotype-free branching conversations covering declining a shift request, asking a teacher for help/extension, and handling repeated workplace pressure.
+Every branch provides multiple respectful responses, realistic partner reactions, and non-judgmental feedback.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__13-06-24.log` remains empty (0 bytes) with no new keystrokes recorded during this step.
+The latest non-empty log is still `2026-12-23__12-00-40.log` (3,864 bytes, last updated `2026-12-23 12:58:54`).
+Because no active session keystrokes were captured for the scripted scenario content, this entry documents the committed files directly.
+Check that the Windows keylogger is running if you want live keystrokes captured for upcoming commits.
+
+---
+
 ## [033da7f] - 2026-12-23 13:24:00 IST
 
 - **Progression**: `2707ac6` --> `18979e5` --> `033da7f`
