@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b680731] - 2026-12-23 13:56:00 IST
+
+- **Progression**: `e63fbea` --> `9e4afdf` --> `b680731`
+- **Old Commit Hash**: `e63fbea`
+- **New Commit Hash**: `b680731`
+- **Timestamp (IST)**: `2026-12-23 13:56:00 IST`
+- **Commit Message**: `Assertiveness feedback`
+
+### Progression Summary
+Added the explainable, offline assertiveness rubric in `Source-Code/lib/services/assertiveness_rubric.dart`.
+Evaluates four transparent criteria: Clear request, Direct boundary, Respectful language, and Unnecessary escalation.
+Recognises multiple valid communication styles including Concise & direct, Warm & direct, Clear help-seeking, Firm under pressure, and Open / exploratory.
+Explicitly avoids penalising concise refusals or missing apologies.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__13-06-24.log` remains empty (0 bytes) with no new keystrokes recorded during this step.
+The latest non-empty log is still `2026-12-23__12-00-40.log` (3,864 bytes, last updated `2026-12-23 12:58:54`).
+Because no active session keystrokes were captured for the assertiveness rubric, this entry documents the committed file directly.
+Check that the Windows keylogger is running if you want live keystrokes captured for upcoming commits.
+
+---
+
 ## [e63fbea] - 2026-12-23 13:41:10 IST
 
 - **Progression**: `aadee7d` --> `559cae6` --> `e63fbea`
