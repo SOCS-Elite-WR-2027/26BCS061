@@ -2,13 +2,16 @@
 
 import 'models/dashboard_summary.dart';
 import 'models/dialogue_message.dart';
+import 'models/personal_practice_session.dart';
 import 'models/scenario_category.dart';
 import 'screens/conversation_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/phrase_library_screen.dart';
+import 'screens/practice_builder_screen.dart';
 import 'services/scenario_repository.dart';
 import 'state/adaptive_practice_state.dart';
 import 'state/navigation_state.dart';
+import 'state/practice_builder_state.dart';
 import 'state/phrase_library_state.dart';
 import 'state/progress_state.dart';
 import 'state/reflection_state.dart';
@@ -37,6 +40,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   final ReflectionState _reflections = ReflectionState();
   final PhraseLibraryState _phrases = PhraseLibraryState();
   final ProgressState _progress = ProgressState();
+  final PracticeBuilderState _builder = PracticeBuilderState();
   ThemeMode _themeMode = ThemeMode.system;
   bool _spokenPracticeEnabled = false;
 
@@ -53,6 +57,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     _reflections.dispose();
     _phrases.dispose();
     _progress.dispose();
+    _builder.dispose();
     super.dispose();
   }
 
@@ -143,11 +148,94 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     }
   }
 
+  void _openPracticeBuilder(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => PracticeBuilderScreen(
+          state: _builder,
+          onStartSession: (session) {
+            Navigator.of(routeContext).pop();
+            _startPersonalSession(session);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _startPersonalSession(PersonalPracticeSession session) {
+    _nav.startPractice(title: session.title);
+    final partner = session.partnerName.trim().isEmpty
+        ? session.setting.defaultPartnerName
+        : session.partnerName.trim();
+    final followUp =
+        session.followUpBeats.isEmpty ? null : session.followUpBeats.first.trim();
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (routeContext) => ConversationScreen(
+          scenarioTitle: session.title,
+          partnerName: partner,
+          enableSpokenPractice: _spokenPracticeEnabled,
+          initialMessages: [
+            DialogueMessage(
+              id: 'p1',
+              sender: DialogueSender.partner,
+              speakerName: partner,
+              text: session.openingPrompt,
+            ),
+          ],
+          choices: [
+            ResponseChoice(
+              id: 'pb_clear',
+              label: 'I hear you. I am going to stick with what works for me.',
+              toneTag: 'Clear and calm',
+              nextPartnerReply: followUp?.isEmpty == true ? null : followUp,
+              feedback: const FeedbackItem(
+                toneSummary: 'Clear and respectful',
+                whatWorked:
+                    'You named your limit calmly without over-explaining.',
+                alternativePhrase:
+                    'I understand this matters to you, and my answer is still no.',
+              ),
+            ),
+            ResponseChoice(
+              id: 'pb_help',
+              label: 'Could we look at another option that fits both of us?',
+              toneTag: 'Open and practical',
+              nextPartnerReply: followUp?.isEmpty == true ? null : followUp,
+              feedback: const FeedbackItem(
+                toneSummary: 'Collaborative and grounded',
+                whatWorked:
+                    'You invited a workable plan while staying respectful.',
+                alternativePhrase:
+                    'I cannot do this as asked. Could we find a different way?',
+              ),
+            ),
+          ],
+          onPause: () {
+            Navigator.of(routeContext).pop();
+            _nav.pauseSession();
+          },
+          onRestart: () {
+            Navigator.of(routeContext).pop();
+            _nav.restartSession();
+            _startPersonalSession(session);
+          },
+          onExit: () {
+            Navigator.of(routeContext).pop();
+            _openReflectionSheet(session.title);
+            _nav.exitSession();
+          },
+        ),
+      ),
+    );
+  }
+
   void _openConversationDemo(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (context) => ConversationScreen(
-          scenarioTitle: 'Saying No — Warm-up',
+          scenarioTitle: 'Saying No - Warm-up',
           partnerName: 'Sam',
           enableSpokenPractice: _spokenPracticeEnabled,
           initialMessages: const [
@@ -247,6 +335,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                   spokenPracticeEnabled: _spokenPracticeEnabled,
                   onOpenControls: () => _openSessionControls(context),
                   onOpenDemo: () => _openConversationDemo(context),
+                  onOpenBuilder: () => _openPracticeBuilder(context),
                   onEndAndReflect: _endSessionWithReflection,
                 ),
                 _ProgressTabView(
@@ -302,6 +391,7 @@ class _PracticeTabView extends StatelessWidget {
     required this.spokenPracticeEnabled,
     required this.onOpenControls,
     required this.onOpenDemo,
+    required this.onOpenBuilder,
     required this.onEndAndReflect,
   });
 
@@ -309,6 +399,7 @@ class _PracticeTabView extends StatelessWidget {
   final bool spokenPracticeEnabled;
   final VoidCallback onOpenControls;
   final VoidCallback onOpenDemo;
+  final VoidCallback onOpenBuilder;
   final VoidCallback onEndAndReflect;
 
   @override
@@ -362,6 +453,12 @@ class _PracticeTabView extends StatelessWidget {
                         onPressed: () => nav.startPractice(),
                         icon: const Icon(Icons.play_arrow_rounded),
                         label: const Text('Start practice'),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                      OutlinedButton.icon(
+                        onPressed: onOpenBuilder,
+                        icon: const Icon(Icons.tune_rounded),
+                        label: const Text('Build a personal practice'),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       OutlinedButton.icon(
@@ -440,6 +537,12 @@ class _PracticeTabView extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: AppSpacing.sm),
+                      TextButton.icon(
+                        onPressed: onOpenBuilder,
+                        icon: const Icon(Icons.tune_rounded),
+                        label: const Text('Build a personal practice'),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
                       TextButton.icon(
                         onPressed: onEndAndReflect,
                         icon: const Icon(Icons.edit_note_rounded),
