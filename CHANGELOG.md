@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [49b24a8] - 2026-12-23 18:50:27 IST
+
+- **Progression**: `e5b3d4d` --> `829ef6c` --> `49b24a8`
+- **Old Commit Hash**: `e5b3d4d`
+- **New Commit Hash**: `49b24a8`
+- **Timestamp (IST)**: `2026-12-23 18:50:27 IST`
+- **Commit Message**: `Preferences and reminders`
+
+### Progression Summary
+Added `AppSettings`, `SettingsStorageService`, and `SettingsState` to persist adjustable text size, theme mode, opt-in speech mode, and gentle reminder preferences locally.
+Applied app-wide text scaling and settings-driven theme/speech behavior in `app.dart`, and added a gentle reminder card on the Home dashboard.
+Expanded Settings with text-size controls, reminder enable/time picker, and a confirmed "Reset progress" action that clears local practice records and reflections.
+Copy and flow avoid streaks, missed-day penalties, or guilt-based notifications.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__18-35-20.log` (1885 bytes, updated 18:50:08 IST) shows VS Code/OpenCode activity including `run_`, pastes of the commit workflow command while viewing `SKILL.md`, and `git_add_.`.
+These keystrokes match this session's staging and commit workflow for preferences and reminders, though the log does not include the Dart source itself.
+This report combines the log context with direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [e5b3d4d] - 2026-12-23 15:44:50 IST
 
 - **Progression**: `b826677` --> `fed0573` --> `e5b3d4d`
