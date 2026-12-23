@@ -17,12 +17,14 @@ class HomeScreen extends StatelessWidget {
     required this.onStartPractice,
     required this.onSelectCategory,
     required this.onReplaySession,
+    this.adaptiveSection,
   });
 
   final DashboardSummary summary;
   final VoidCallback onStartPractice;
   final ValueChanged<ScenarioCategory> onSelectCategory;
   final ValueChanged<RecentSessionItem> onReplaySession;
+  final Widget? adaptiveSection;
 
   @override
   Widget build(BuildContext context) {
@@ -81,6 +83,9 @@ class HomeScreen extends StatelessWidget {
           // Assertive communication explainer
           const AssertiveIntroCard(),
           const SizedBox(height: AppSpacing.lg),
+
+          // Optional pressure-free adaptive suggestions
+          if (adaptiveSection != null) adaptiveSection!,
 
           // Progress card
           Text(

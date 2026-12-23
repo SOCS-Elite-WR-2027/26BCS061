@@ -2,11 +2,15 @@
 
 import 'models/dashboard_summary.dart';
 import 'models/dialogue_message.dart';
+import 'models/scenario_category.dart';
 import 'screens/conversation_screen.dart';
 import 'screens/home_screen.dart';
+import 'services/scenario_repository.dart';
+import 'state/adaptive_practice_state.dart';
 import 'state/navigation_state.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
+import 'widgets/adaptive_practice_card.dart';
 import 'widgets/session_controls_sheet.dart';
 
 /// Root widget for BoundaryBuddy with persistent 4-tab navigation.
@@ -19,13 +23,32 @@ class BoundaryBuddyApp extends StatefulWidget {
 
 class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   final NavigationState _nav = NavigationState();
+  final AdaptivePracticeState _adaptive = AdaptivePracticeState(
+    scenarios: ScenarioRepository().getAll(),
+  );
   ThemeMode _themeMode = ThemeMode.system;
   bool _spokenPracticeEnabled = false;
 
   @override
   void dispose() {
     _nav.dispose();
+    _adaptive.dispose();
     super.dispose();
+  }
+
+  void _startSuggestedScenario(String scenarioId) {
+    final scenario = _adaptive.scenarios
+        .where((item) => item.id == scenarioId)
+        .firstOrNull;
+    _nav.startPractice(title: scenario?.title ?? 'Practice session');
+  }
+
+  void _chooseNewScenario() {
+    final goalCategory = _adaptive.goals
+        .map((goal) => goal.category)
+        .whereType<ScenarioCategory>()
+        .firstOrNull;
+    _nav.openCategory(goalCategory ?? ScenarioCategory.sayingNo);
   }
 
   Future<void> _openSessionControls(BuildContext context) async {
@@ -131,6 +154,11 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                   onSelectCategory: _nav.openCategory,
                   onReplaySession: (session) =>
                       _nav.startPractice(title: session.scenarioTitle),
+                  adaptiveSection: AdaptivePracticeCard(
+                    state: _adaptive,
+                    onStartScenario: _startSuggestedScenario,
+                    onChooseNewScenario: _chooseNewScenario,
+                  ),
                 ),
                 _PracticeTabView(
                   nav: _nav,
