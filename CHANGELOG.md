@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [b826677] - 2026-12-23 15:35:28 IST
+
+- **Progression**: `238ffcf` --> `fcd25f4` --> `b826677`
+- **Old Commit Hash**: `238ffcf`
+- **New Commit Hash**: `b826677`
+- **Timestamp (IST)**: `2026-12-23 15:35:28 IST`
+- **Commit Message**: `progress tracking`
+
+### Progression Summary
+Added `PracticeRecord` with JSON serialisation and `ProgressStorageService` using `shared_preferences` to store completed scenarios, optional confidence ratings, and practice dates offline.
+Added `ProgressSummaryService` and `ProgressState` to compute 4-week participation summaries and commonly practised skill counts.
+Added `WeeklyPracticeCard` and `SkillsSummaryCard` with explicit notes distinguishing participation and self-check-ins from measured real-world communication improvement.
+Wired local persistence into `app.dart` so saving a reflection records a session and updates both Home and Progress views.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__15-00-18.log` (5761 bytes, updated 15:32:01 IST) shows VS Code/OpenCode `git add .`, pastes of the commit workflow command while viewing `SKILL.md`, and `Phrase library` commit activity.
+These keystrokes match this session's staging and commit workflow for progress tracking, though the log does not include the Dart source itself.
+This report combines the log context with direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [238ffcf] - 2026-12-23 15:23:12 IST
 
 - **Progression**: `5a31025` --> `b5a95e4` --> `238ffcf`
