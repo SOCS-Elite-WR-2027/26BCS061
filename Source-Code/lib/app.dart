@@ -8,10 +8,13 @@ import 'screens/home_screen.dart';
 import 'services/scenario_repository.dart';
 import 'state/adaptive_practice_state.dart';
 import 'state/navigation_state.dart';
+import 'state/reflection_state.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
 import 'widgets/adaptive_practice_card.dart';
+import 'widgets/reflection_progress_card.dart';
 import 'widgets/session_controls_sheet.dart';
+import 'widgets/session_reflection_sheet.dart';
 
 /// Root widget for BoundaryBuddy with persistent 4-tab navigation.
 class BoundaryBuddyApp extends StatefulWidget {
@@ -26,6 +29,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   final AdaptivePracticeState _adaptive = AdaptivePracticeState(
     scenarios: ScenarioRepository().getAll(),
   );
+  final ReflectionState _reflections = ReflectionState();
   ThemeMode _themeMode = ThemeMode.system;
   bool _spokenPracticeEnabled = false;
 
@@ -33,6 +37,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   void dispose() {
     _nav.dispose();
     _adaptive.dispose();
+    _reflections.dispose();
     super.dispose();
   }
 
@@ -49,6 +54,23 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
         .whereType<ScenarioCategory>()
         .firstOrNull;
     _nav.openCategory(goalCategory ?? ScenarioCategory.sayingNo);
+  }
+
+  Future<void> _openReflectionSheet(String scenarioTitle) async {
+    final reflection = await showSessionReflectionSheet(
+      context,
+      scenarioTitle: scenarioTitle,
+    );
+    if (!mounted || reflection == null) return;
+    _reflections.addReflection(reflection);
+  }
+
+  Future<void> _endSessionWithReflection() async {
+    final title = _nav.activeScenarioTitle;
+    if (title == null) return;
+    await _openReflectionSheet(title);
+    if (!mounted) return;
+    _nav.exitSession();
   }
 
   Future<void> _openSessionControls(BuildContext context) async {
@@ -126,6 +148,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
           },
           onExit: () {
             Navigator.of(context).pop();
+            _openReflectionSheet('Saying No - Warm-up');
             _nav.exitSession();
           },
         ),
@@ -165,13 +188,9 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
                   spokenPracticeEnabled: _spokenPracticeEnabled,
                   onOpenControls: () => _openSessionControls(context),
                   onOpenDemo: () => _openConversationDemo(context),
+                  onEndAndReflect: _endSessionWithReflection,
                 ),
-                const _SimplePlaceholderTab(
-                  title: 'Progress',
-                  icon: Icons.insights_outlined,
-                  message:
-                      'Your completed sessions, streaks, and replays will appear here.',
-                ),
+                _ProgressTabView(reflections: _reflections),
                 _SettingsTabView(
                   themeMode: _themeMode,
                   spokenPracticeEnabled: _spokenPracticeEnabled,
@@ -221,12 +240,14 @@ class _PracticeTabView extends StatelessWidget {
     required this.spokenPracticeEnabled,
     required this.onOpenControls,
     required this.onOpenDemo,
+    required this.onEndAndReflect,
   });
 
   final NavigationState nav;
   final bool spokenPracticeEnabled;
   final VoidCallback onOpenControls;
   final VoidCallback onOpenDemo;
+  final VoidCallback onEndAndReflect;
 
   @override
   Widget build(BuildContext context) {
@@ -358,6 +379,12 @@ class _PracticeTabView extends StatelessWidget {
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       TextButton.icon(
+                        onPressed: onEndAndReflect,
+                        icon: const Icon(Icons.edit_note_rounded),
+                        label: const Text('End session and reflect'),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      TextButton.icon(
                         onPressed: onOpenDemo,
                         icon: const Icon(Icons.forum_outlined),
                         label: const Text('Open conversation demo'),
@@ -373,16 +400,10 @@ class _PracticeTabView extends StatelessWidget {
   }
 }
 
-class _SimplePlaceholderTab extends StatelessWidget {
-  const _SimplePlaceholderTab({
-    required this.title,
-    required this.icon,
-    required this.message,
-  });
+class _ProgressTabView extends StatelessWidget {
+  const _ProgressTabView({required this.reflections});
 
-  final String title;
-  final IconData icon;
-  final String message;
+  final ReflectionState reflections;
 
   @override
   Widget build(BuildContext context) {
@@ -390,34 +411,32 @@ class _SimplePlaceholderTab extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return SafeArea(
-      child: Padding(
+      child: ListView(
         padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(title, style: theme.textTheme.headlineSmall),
-            const SizedBox(height: AppSpacing.lg),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Row(
-                  children: [
-                    Icon(icon, color: scheme.primary),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Text(
-                        message,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant,
-                        ),
+        children: [
+          Text('Progress', style: theme.textTheme.headlineSmall),
+          const SizedBox(height: AppSpacing.md),
+          ReflectionProgressCard(state: reflections),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: Row(
+                children: [
+                  Icon(Icons.history_rounded, color: scheme.primary),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      'Completed sessions, streaks, and replays will appear here as progress tracking grows.',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: scheme.onSurfaceVariant,
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
