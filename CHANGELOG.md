@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [164cb00] - 2026-12-23 19:28:22 IST
+
+- **Progression**: `602f321` --> `3f87bc2` --> `164cb00`
+- **Old Commit Hash**: `602f321`
+- **New Commit Hash**: `164cb00`
+- **Timestamp (IST)**: `2026-12-23 19:28:22 IST`
+- **Commit Message**: `Performance optimisation`
+
+### Progression Summary
+Optimised conversation flow by releasing microphone resources on pause/exit/dispose and app backgrounding, while preserving recoverable local drafts for interrupted sessions.
+Reduced unnecessary draft writes during typing and added safer mic-start/empty-state handling so text fallback remains available on modest devices.
+Cached validated bundled scenarios once in `ScenarioRepository` for lightweight offline filtering/loading and exposed invalid-data counts.
+Surfaced a calm catalogue notice when invalid scenario data is skipped so practice navigation remains smooth.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__19-07-28.log` (2008 bytes, updated 19:24:56 IST) shows VS Code/OpenCode activity including `git_add_.`, repeated `run_`/commit-workflow command pastes around `SKILL.md`, and clipboard paste actions used during the session.
+These keystrokes align with the staging/commit workflow for this performance pass, though the log does not capture the Dart edits or the final commit message text content.
+This report combines the log context with direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [602f321] - 2026-12-23 19:10:29 IST
 
 - **Progression**: `ae02c34` --> `bc406a3` --> `602f321`
