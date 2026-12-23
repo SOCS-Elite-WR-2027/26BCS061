@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2707ac6] - 2026-12-23 13:20:00 IST
+
+- **Progression**: `2995205` --> `4a789a9` --> `2707ac6`
+- **Old Commit Hash**: `2995205`
+- **New Commit Hash**: `2707ac6`
+- **Timestamp (IST)**: `2026-12-23 13:20:00 IST`
+- **Commit Message**: `scenario catelogue`
+
+### Progression Summary
+Added the searchable Scenario Catalogue for BoundaryBuddy under `Source-Code/lib/`.
+Created pure-Dart `Scenario` and `ScenarioDifficulty` models (`models/scenario.dart`) and the offline `ScenarioRepository` (`services/scenario_repository.dart`) with 9 scenarios across Saying No, Asking for Help, and Handling Pushy People.
+Added `ScenarioCard` (`widgets/scenario_card.dart`) displaying context, difficulty, duration, learning goal, Choose scenario, and penalty-free Skip actions.
+Added `ScenarioCatalogueScreen` (`screens/scenario_catalogue_screen.dart`) with search, category filter chips, undoable skip snackbar, and Show skipped restore.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__13-06-24.log` remains empty (0 bytes) with no new keystrokes recorded during this step.
+The latest non-empty log is still `2026-12-23__12-00-40.log` (3,864 bytes, last updated `2026-12-23 12:58:54`).
+Because no active session keystrokes were captured for the Scenario Catalogue, this entry documents the committed files directly.
+Check that the Windows keylogger is running if you want live keystrokes captured for upcoming commits.
+
+---
+
 ## [2995205] - 2026-12-23 13:16:00 IST
 
 - **Progression**: `f8922fa` --> `27b926e` --> `2995205`
