@@ -78,7 +78,7 @@ class _ReflectionSheetState extends State<_ReflectionSheet> {
             const SizedBox(height: AppSpacing.xs),
             Text(
               'For "${widget.scenarioTitle}", all of this is optional. '
-              'Keep only what feels useful, or skip entirely.',
+              'Keep only what feels useful, or skip entirely. Notes stay private on this device and you can delete them later in Settings.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),

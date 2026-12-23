@@ -19,6 +19,7 @@ import 'state/settings_state.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
 import 'widgets/adaptive_practice_card.dart';
+import 'widgets/privacy_support_card.dart';
 import 'widgets/reflection_progress_card.dart';
 import 'widgets/session_controls_sheet.dart';
 import 'widgets/session_reflection_sheet.dart';
@@ -743,6 +744,41 @@ class _SettingsTabView extends StatelessWidget {
     }
   }
 
+  Future<void> _confirmDeleteAll(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Delete all local data?'),
+        content: const Text(
+          'This removes saved preferences, reminders, and practice history from this device. '
+          'Nothing is stored in the cloud. You can use the app again right away.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Delete local data'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await progress.resetProgress();
+      reflections.clear();
+      await settings.resetToDefaults();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Local data was deleted. Settings were reset to defaults.'),
+          ),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -891,7 +927,8 @@ class _SettingsTabView extends StatelessWidget {
                     Text('Your data', style: theme.textTheme.titleMedium),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'Your practice data stays on this device. You can reset it anytime with no penalty.',
+                      'Your practice data stays on this device. Transcripts are not saved as recordings and there is no background recording. '
+                      'You can delete data anytime with no penalty.',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -902,10 +939,18 @@ class _SettingsTabView extends StatelessWidget {
                       icon: const Icon(Icons.restart_alt_rounded),
                       label: const Text('Reset progress'),
                     ),
+                    const SizedBox(height: AppSpacing.sm),
+                    TextButton.icon(
+                      onPressed: () => _confirmDeleteAll(context),
+                      icon: Icon(Icons.delete_outline_rounded, color: scheme.error),
+                      label: Text('Delete all local data', style: TextStyle(color: scheme.error)),
+                    ),
                   ],
                 ),
               ),
             ),
+            const SizedBox(height: AppSpacing.md),
+            const PrivacySupportCard(),
           ],
         ),
       ),

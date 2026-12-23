@@ -73,7 +73,9 @@ class SpokenPracticePanel extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.xs),
             Text(
-              'Opt-in only. The microphone transcribes words to text. Wording feedback uses the transcript only (no vocal tone or emotion inference).',
+              'Opt-in only. The microphone transcribes words to text while you press Start/Stop (no background recording). '
+              'Transcripts stay on screen for you to edit or send and are not saved as audio or a separate recording. '
+              'Wording feedback uses transcript text only (no vocal tone or emotion inference).',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
