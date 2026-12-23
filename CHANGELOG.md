@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2995205] - 2026-12-23 13:16:00 IST
+
+- **Progression**: `f8922fa` --> `27b926e` --> `2995205`
+- **Old Commit Hash**: `f8922fa`
+- **New Commit Hash**: `2995205`
+- **Timestamp (IST)**: `2026-12-23 13:16:00 IST`
+- **Commit Message**: `Navigation`
+
+### Progression Summary
+Implemented persistent 4-tab navigation (`Home`, `Practice`, `Progress`, `Settings`) for BoundaryBuddy under `Source-Code/lib/`.
+Added `NavigationState` (`state/navigation_state.dart`) to manage tab switching and automatically pause/preserve unfinished practice sessions when leaving Practice.
+Added `showSessionControlsSheet` (`widgets/session_controls_sheet.dart`) with clear Pause, Restart, and Exit actions for any conversation.
+Added `BoundaryBuddyApp` (`app.dart`) using `IndexedStack` and Material 3 `NavigationBar`, plus `main.dart` as the entry point.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__12-00-40.log` grew to 3,864 bytes (last updated `2026-12-23 12:58:54`), covering the Design System and Home Dashboard workflow.
+A newer log file, `2026-12-23__13-06-24.log`, is currently empty (0 bytes) and has not captured keystrokes for the Navigation step yet.
+Because the newer log is empty, this report documents the committed Navigation files directly.
+Verify the Windows keylogger is actively writing to `2026-12-23__13-06-24.log` for upcoming commits.
+
+---
+
 ## [f8922fa] - 2026-12-23 12:59:00 IST
 
 - **Progression**: `926cfb2` --> `f2edd1b` --> `f8922fa`
