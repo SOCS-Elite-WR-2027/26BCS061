@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [238ffcf] - 2026-12-23 15:23:12 IST
+
+- **Progression**: `5a31025` --> `b5a95e4` --> `238ffcf`
+- **Old Commit Hash**: `5a31025`
+- **New Commit Hash**: `238ffcf`
+- **Timestamp (IST)**: `2026-12-23 15:23:12 IST`
+- **Commit Message**: `Phrase library`
+
+### Progression Summary
+Added `PhraseEntry` and `PhraseLibraryRepository` with 15 bundled offline boundary statements, help requests, and calm pressure responses plus search and filters.
+Added `PhraseLibraryState` and `PhraseCard` for bookmarking and adding, editing, or deleting personal phrases.
+Created `PhraseLibraryScreen` with search, category chips, Bookmarked / My phrases filters, and a personal phrase editor.
+Added `SafetyNoticeCard` emphasising that users can leave unsafe situations, end conversations, or seek support rather than keep practising confrontation; wired library access from `HomeScreen` and `app.dart`.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__15-00-18.log` (4376 bytes, updated 15:21:58 IST) shows OpenCode `git add .`, the commit message `session_reflection`, and repeated edits pasting the commit workflow command while viewing `SKILL.md`.
+This matches this session's staging and commit workflow for the phrase library, though the keystrokes do not contain the Dart source itself.
+This report combines the log context with direct inspection of the staged files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [5a31025] - 2026-12-23 15:13:50 IST
 
 - **Progression**: `07adde5` --> `45b3904` --> `5a31025`
