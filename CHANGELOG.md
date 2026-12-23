@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [07adde5] - 2026-12-23 15:06:43 IST
+
+- **Progression**: `e1e7064` --> `ce7291f` --> `07adde5`
+- **Old Commit Hash**: `e1e7064`
+- **New Commit Hash**: `07adde5`
+- **Timestamp (IST)**: `2026-12-23 15:06:43 IST`
+- **Commit Message**: `feat(practice): add pressure-free adaptive practice suggestions`
+
+### Progression Summary
+Added pure-Dart `PracticeGoal` and `CompletedExercise` models plus `AdaptivePracticeService` to suggest easier, similar, harder, or repeat scenarios from goals and finished exercises.
+Added `AdaptivePracticeState` to manage selected goals, completion history, difficult conversations, and progressively specific hints without scoring the user.
+Added `AdaptivePracticeCard` on the Home dashboard with goal chips, hint requests, repeat-difficult options, and a pressure-free "Choose a new scenario" action.
+Wired the adaptive section into `HomeScreen` and `app.dart` so suggested scenarios launch and category browsing stays available.
+
+### Keylogger Report
+The newest log `setup/keylogger/Windows/logs/2026-12-23__15-00-18.log` (269 bytes, updated 15:03:44 IST) shows WhatsApp activity followed by VS Code/OpenCode `git add .` and `run commit-progression-changelog-builder`, matching this session's staging and commit workflow.
+The prior log `setup/keylogger/Windows/logs/2026-12-23__14-00-00.log` (4964 bytes, updated 14:59:24 IST) records the earlier commit-message entry `optional spoken practice`, failed `run commit` attempts with no staged files, and repeated workflow commands.
+These keystrokes align with the OpenCode commit workflow for adaptive practice, but do not contain the Dart source itself, so this report is based on the committed files plus the log context.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [e1e7064] - 2026-12-23 14:55:04 IST
 
 - **Progression**: `fe280ce` --> `1bbbd01` --> `e1e7064`
