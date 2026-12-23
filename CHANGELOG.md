@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [926cfb2] - 2026-12-23 12:37:30 IST
+
+- **Progression**: `c37ea18` --> `66a734f` --> `926cfb2`
+- **Old Commit Hash**: `c37ea18`
+- **New Commit Hash**: `926cfb2`
+- **Timestamp (IST)**: `2026-12-23 12:37:30 IST`
+- **Commit Message**: `Design system`
+
+### Progression Summary
+Added the welcoming Material 3 design system for BoundaryBuddy under `Source-Code/lib/theme/`.
+Created calm light and dark colour palettes (`app_colors.dart`) and readable, generous typography (`app_typography.dart`).
+Added `AppTheme.light` and `AppTheme.dark` (`app_theme.dart`) with large touch targets (`48px` min, `52px` buttons), rounded cards, and accessible navigation styling.
+Added non-judgmental UI wording and semantic accessibility labels in `app_strings.dart`.
+
+### Keylogger Report
+No newer keystrokes were recorded after the previous entry; `setup/keylogger/Windows/logs/2026-12-23__12-00-40.log` remains empty (0 bytes).
+The latest non-empty log is still `2026-12-23__11-48-07.log` (687 bytes), which covers the earlier `.agents/` relocation session.
+Because no active session keystrokes were captured for this step, this entry documents the staged design-system files directly.
+Check that the Windows keylogger is running if you want live keystrokes captured for upcoming commits.
+
+---
+
 ## [c37ea18] - 2026-12-23 12:18:00 IST
 
 - **Progression**: `0bc95d4` --> `c37ea18`
