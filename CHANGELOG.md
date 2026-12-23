@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c37ea18] - 2026-12-23 12:18:00 IST
+
+- **Progression**: `0bc95d4` --> `c37ea18`
+- **Old Commit Hash**: `0bc95d4`
+- **New Commit Hash**: `c37ea18`
+- **Timestamp (IST)**: `2026-12-23 12:18:00 IST`
+- **Commit Message**: `repositary analysis`
+
+### Progression Summary
+Created the new branch `main-2` and relocated the `commit-progression-changelog-builder` skill from `setup/.agents/` to the repository root `.agents/` folder.
+Updated `opencode.json` so `skills` now points to `./.agents/skills` instead of `./setup/.agents/skills`.
+Updated `setup/AGENTS.md` to reference the root `.agents/skills/commit-progression-changelog-builder/` path for both `SKILL.md` and `update_changelog.py`.
+Added the compiled Windows keylogger binary `setup/keylogger/Windows/klog_logger.exe` (66,485 bytes) in this commit.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__11-48-07.log` (687 bytes) is the latest non-empty log; `2026-12-23__12-00-40.log` is empty (0 bytes).
+The log records typing in VS Code instructing that the agent should live in the `Common-Template` root folder and not inside `setup/`.
+This directly matches the commit's move of `.agents/skills/commit-progression-changelog-builder/` out of `setup/` and the matching updates to `opencode.json` and `setup/AGENTS.md`.
+A few unrelated keystrokes in WhatsApp and VS Code (`PROMPT.md`) were also captured during the same session.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
