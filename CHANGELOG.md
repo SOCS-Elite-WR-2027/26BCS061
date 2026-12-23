@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [602f321] - 2026-12-23 19:10:29 IST
+
+- **Progression**: `ae02c34` --> `bc406a3` --> `602f321`
+- **Old Commit Hash**: `ae02c34`
+- **New Commit Hash**: `602f321`
+- **Timestamp (IST)**: `2026-12-23 19:10:29 IST`
+- **Commit Message**: `Error handling`
+
+### Progression Summary
+Hardened conversation input handling for empty replies/transcripts with supportive inline notices and preserved text fallback.
+Added local draft save/restore for interrupted sessions and a clear "Leave conversation for now" path so users are never forced to continue uncomfortable dialogue.
+Made speech input initialization/start/stop defensive to handle microphone denial or unavailability without crashing.
+Validated bundled scenario data and included draft cleanup in "Delete all local data" to keep recoverable storage minimal.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__19-07-28.log` (639 bytes, updated 19:10:18 IST) shows VS Code/OpenCode activity including `git_add_.`, a pasted commit-workflow command while viewing `SKILL.md`, and the typed commit message `Error_handling`.
+These keystrokes match this session's staging and commit workflow for error handling, though the log does not include the Dart source itself.
+This report combines the log context with direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [ae02c34] - 2026-12-23 18:57:38 IST
 
 - **Progression**: `49b24a8` --> `26b6b88` --> `ae02c34`
