@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [e5b3d4d] - 2026-12-23 15:44:50 IST
+
+- **Progression**: `b826677` --> `fed0573` --> `e5b3d4d`
+- **Old Commit Hash**: `b826677`
+- **New Commit Hash**: `e5b3d4d`
+- **Timestamp (IST)**: `2026-12-23 15:44:50 IST`
+- **Commit Message**: `personal practice builder`
+
+### Progression Summary
+Added `PracticeSetting` and `PersonalPracticeSession` models plus `PersonalPracticeTemplateService` to generate sessions from approved offline local templates using setting, goal, and difficulty.
+Fictional partner names are used by default, with no paid APIs or cloud calls.
+Added `PracticeBuilderState` and `PracticeBuilderScreen` with a preview and editable title, partner name, context, learning goal, opening line, and follow-up beats.
+Wired a "Build a personal practice" entry into `app.dart` that launches `ConversationScreen` with the edited session content.
+
+### Keylogger Report
+The latest log `setup/keylogger/Windows/logs/2026-12-23__15-00-18.log` (7031 bytes, updated 15:41:37 IST) shows the commit message `progress_tracking`, `git add .` in VS Code/OpenCode, and repeated pastes of the commit workflow command while viewing `SKILL.md`.
+These keystrokes match this session's staging and commit workflow for the personal practice builder, though the log does not include the Dart source itself.
+This report combines the log context with direct inspection of the committed files.
+No newer non-empty log was present at commit time.
+
+---
+
 ## [b826677] - 2026-12-23 15:35:28 IST
 
 - **Progression**: `238ffcf` --> `fcd25f4` --> `b826677`
