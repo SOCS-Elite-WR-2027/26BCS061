@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../models/dialogue_message.dart';
+import '../services/conversation_draft_service.dart';
 import '../services/free_text_analyzer.dart';
 import '../services/speech_input_service.dart';
 import '../services/tone_wording_evaluator.dart';
@@ -46,6 +47,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _transcriptController = TextEditingController();
   final FocusNode _inputFocusNode = FocusNode();
   final SpeechInputService _speech = SpeechInputService();
+  final ConversationDraftService _drafts = ConversationDraftService();
 
   late final List<DialogueMessage> _messages = List.of(widget.initialMessages);
   FeedbackItem? _activeFeedback;
@@ -53,14 +55,49 @@ class _ConversationScreenState extends State<ConversationScreen> {
   bool _speechSupported = false;
   bool _isListening = false;
   String _speechStatus = 'Microphone off. You can type anytime.';
+  String? _inlineNotice;
+  bool _speechInitFailed = false;
+
+  String get _draftKey => '${widget.scenarioTitle}::${widget.partnerName}';
 
   @override
   void initState() {
     super.initState();
     _transcriptController.addListener(() => setState(() {}));
+    _restoreDraft();
     if (widget.enableSpokenPractice) {
       _initSpeech();
     }
+  }
+
+  Future<void> _restoreDraft() async {
+    final draft = await _drafts.load();
+    if (!mounted || draft == null) return;
+    if (draft['key'] != _draftKey) return;
+    final text = draft['text'] as String? ?? '';
+    final transcript = draft['transcript'] as String? ?? '';
+    if (text.isEmpty && transcript.isEmpty) return;
+    setState(() {
+      if (text.isNotEmpty) _inputController.text = text;
+      if (transcript.isNotEmpty) _transcriptController.text = transcript;
+      _inlineNotice =
+          'Recovered an unfinished draft from an interrupted session. You can edit it, send it, or clear it.';
+    });
+  }
+
+  Future<void> _saveDraft() async {
+    final text = _inputController.text;
+    final transcript = _transcriptController.text;
+    if (text.trim().isEmpty && transcript.trim().isEmpty) {
+      await _drafts.clear();
+      return;
+    }
+    await _drafts.save({
+      'key': _draftKey,
+      'text': text,
+      'transcript': transcript,
+      'savedAt': DateTime.now().toIso8601String(),
+    });
   }
 
   Future<void> _initSpeech() async {
@@ -74,9 +111,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
       },
       onError: (error) {
         if (!mounted) return;
+        final msg = error.toLowerCase();
+        final denied = msg.contains('denied') || msg.contains('permission');
         setState(() {
           _isListening = false;
-          _speechStatus = 'Speech-to-text unavailable: $error. Typing still works.';
+          _speechInitFailed = true;
+          _speechStatus = denied
+              ? 'Microphone permission was not granted. You can keep typing your reply instead.'
+              : 'Speech-to-text is unavailable right now. Typing still works.';
         });
       },
     );
@@ -104,6 +146,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   @override
   void dispose() {
+    _saveDraft();
     _speech.cancel();
     _inputController.dispose();
     _transcriptController.dispose();
@@ -117,6 +160,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       scenarioTitle: widget.scenarioTitle,
     );
     if (!mounted || action == null) return;
+    await _saveDraft();
     switch (action) {
       case SessionAction.pause:
         widget.onPause();
@@ -139,6 +183,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       );
       _activeFeedback = choice.feedback;
       _wordingFeedback = null;
+      _inlineNotice = null;
       if (choice.nextPartnerReply != null) {
         _messages.add(
           DialogueMessage(
@@ -150,11 +195,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
         );
       }
     });
+    _drafts.clear();
   }
 
   void _sendText(String rawText, {required String sourceLabel}) {
     final text = rawText.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      setState(() {
+        _inlineNotice = 'Nothing to send yet. You can type a reply, use a suggestion, or leave this conversation anytime.';
+      });
+      return;
+    }
 
     final analysis = FreeTextAnalyzer.analyze(text);
     final wording = ToneWordingEvaluator.evaluate(text);
@@ -171,20 +222,32 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _activeFeedback = analysis.feedback;
       _wordingFeedback = wording;
       _speechStatus = sourceLabel;
+      _inlineNotice = null;
     });
+    _drafts.clear();
     _inputFocusNode.requestFocus();
   }
 
   void _sendCustomReply() {
     final text = _inputController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      setState(() {
+        _inlineNotice = 'Reply is empty. You can type a few words, pick a suggested option, or stop whenever you want.';
+      });
+      return;
+    }
     _inputController.clear();
     _sendText(text, sourceLabel: 'Typed reply sent. You can keep typing anytime.');
   }
 
   void _useTranscript() {
     final text = _transcriptController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty) {
+      setState(() {
+        _inlineNotice = 'Transcript is empty. You can dictate again or type your reply instead.';
+      });
+      return;
+    }
     _sendText(
       text,
       sourceLabel:
@@ -201,12 +264,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
         _isListening = false;
         _speechStatus = 'Microphone off. Review/edit the transcript before sending.';
       });
+      _saveDraft();
       return;
     }
 
     setState(() {
       _speechStatus = 'Listening... speak in your own words.';
       _isListening = true;
+      _inlineNotice = null;
     });
     await _speech.startListening(
       onResult: (result) {
@@ -220,6 +285,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             _isListening = false;
             _speechStatus =
                 'Transcript ready. Edit if needed, then tap "Use transcript".';
+            _saveDraft();
           }
         });
       },
@@ -255,6 +321,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
             tooltip: 'Pause, restart, or exit conversation',
             icon: const Icon(Icons.pause_circle_outline_rounded),
           ),
+          IconButton(
+            onPressed: () async {
+              await _saveDraft();
+              widget.onExit();
+            },
+            tooltip: 'Leave conversation for now',
+            icon: const Icon(Icons.close_rounded),
+          ),
         ],
       ),
       body: SafeArea(
@@ -268,6 +342,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     DialogueBubble(message: _messages[index]),
               ),
             ),
+            if (_inlineNotice != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
+                child: Card(
+                  color: scheme.secondaryContainer.withValues(alpha: 0.45),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Text(
+                      _inlineNotice!,
+                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSecondaryContainer),
+                    ),
+                  ),
+                ),
+              ),
             if (_activeFeedback != null)
               FeedbackPanel(
                 feedback: _activeFeedback!,
@@ -290,11 +378,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
             SpokenPracticePanel(
               enabled: widget.enableSpokenPractice,
               isListening: _isListening,
-              isSupported: _speechSupported,
+              isSupported: _speechSupported && !_speechInitFailed,
               statusMessage: _speechStatus,
               transcriptController: _transcriptController,
               onToggleListening: _toggleListening,
-              onTranscriptChanged: (_) => setState(() {}),
+              onTranscriptChanged: (_) => _saveDraft(),
               onUseTranscript: _useTranscript,
             ),
             if (widget.choices.isNotEmpty)
@@ -309,7 +397,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      'Try a response',
+                      'Try a response (optional)',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -328,6 +416,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   ],
                 ),
               ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'You can stop or leave this conversation at any time.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+            ),
             Container(
               padding: const EdgeInsets.fromLTRB(
                 AppSpacing.md,
@@ -352,6 +450,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         focusNode: _inputFocusNode,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _sendCustomReply(),
+                        onChanged: (_) => _saveDraft(),
                         decoration: const InputDecoration(
                           hintText: 'Or type your own reply...',
                           helperText: 'Text input is always available.',

@@ -34,29 +34,45 @@ class SpeechInputService {
     return _available;
   }
 
-  Future<void> startListening({
+  Future<bool> startListening({
     required void Function(SpeechRecognitionResult result) onResult,
   }) async {
-    if (!_available || _listening) return;
-    _listening = true;
-    await _speech.listen(
-      onResult: onResult,
-      listenOptions: stt.SpeechListenOptions(
-        listenMode: stt.ListenMode.dictation,
-        partialResults: true,
-        cancelOnError: false,
-      ),
-    );
+    if (!_available || _listening) return false;
+    try {
+      _listening = true;
+      await _speech.listen(
+        onResult: onResult,
+        listenOptions: stt.SpeechListenOptions(
+          listenMode: stt.ListenMode.dictation,
+          partialResults: true,
+          cancelOnError: false,
+        ),
+      );
+      return true;
+    } catch (_) {
+      _listening = false;
+      return false;
+    }
   }
 
   Future<void> stopListening() async {
     if (!_listening) return;
-    await _speech.stop();
-    _listening = false;
+    try {
+      await _speech.stop();
+    } catch (_) {
+      // Ignore stop errors; text fallback remains available.
+    } finally {
+      _listening = false;
+    }
   }
 
   Future<void> cancel() async {
-    await _speech.cancel();
-    _listening = false;
+    try {
+      await _speech.cancel();
+    } catch (_) {
+      // Ignore cancel errors.
+    } finally {
+      _listening = false;
+    }
   }
 }

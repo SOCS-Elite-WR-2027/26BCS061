@@ -1,4 +1,4 @@
-import '../models/scenario.dart';
+﻿import '../models/scenario.dart';
 import '../models/scenario_category.dart';
 
 /// Offline bundled repository of BoundaryBuddy practice scenarios.
@@ -112,7 +112,7 @@ class ScenarioRepository {
     ),
   ];
 
-  List<Scenario> getAll() => _scenarios;
+  List<Scenario> getAll() => _scenarios.where(_isValid).toList();
 
   List<Scenario> filter({
     String query = '',
@@ -120,7 +120,8 @@ class ScenarioRepository {
     Set<String> skippedIds = const {},
   }) {
     final normalized = query.trim().toLowerCase();
-    return _scenarios.where((scenario) {
+    final safeScenarios = _scenarios.where(_isValid).toList();
+    return safeScenarios.where((scenario) {
       if (skippedIds.contains(scenario.id)) return false;
       if (category != null && scenario.category != category) return false;
       if (normalized.isEmpty) return true;
@@ -129,5 +130,15 @@ class ScenarioRepository {
           scenario.learningGoal.toLowerCase().contains(normalized) ||
           scenario.category.title.toLowerCase().contains(normalized);
     }).toList();
+  }
+
+  /// Defensive validation so invalid/broken bundled data is skipped safely.
+  static bool _isValid(Scenario scenario) {
+    return scenario.id.trim().isNotEmpty &&
+        scenario.title.trim().isNotEmpty &&
+        scenario.context.trim().isNotEmpty &&
+        scenario.learningGoal.trim().isNotEmpty &&
+        scenario.startNodeId.trim().isNotEmpty &&
+        scenario.estimatedMinutes > 0;
   }
 }

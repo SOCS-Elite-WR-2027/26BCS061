@@ -16,6 +16,7 @@ import 'state/phrase_library_state.dart';
 import 'state/progress_state.dart';
 import 'state/reflection_state.dart';
 import 'state/settings_state.dart';
+import 'services/conversation_draft_service.dart';
 import 'theme/app_strings.dart';
 import 'theme/app_theme.dart';
 import 'widgets/adaptive_practice_card.dart';
@@ -769,6 +770,7 @@ class _SettingsTabView extends StatelessWidget {
       await progress.resetProgress();
       reflections.clear();
       await settings.resetToDefaults();
+      await ConversationDraftService().clear();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
