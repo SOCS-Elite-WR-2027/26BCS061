@@ -66,6 +66,7 @@ class _ScenarioCatalogueScreenState extends State<ScenarioCatalogueScreen> {
       category: _selectedCategory,
       skippedIds: _skippedIds,
     );
+    final invalidSkipped = widget.repository.invalidScenarioCount;
 
     return SafeArea(
       child: Column(
@@ -92,6 +93,15 @@ class _ScenarioCatalogueScreenState extends State<ScenarioCatalogueScreen> {
                     color: scheme.onSurfaceVariant,
                   ),
                 ),
+                if (invalidSkipped > 0) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    'Some unavailable scenario data was skipped so practice can keep running smoothly.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
                 Semantics(
                   textField: true,

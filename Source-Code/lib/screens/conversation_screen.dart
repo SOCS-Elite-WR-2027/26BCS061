@@ -42,7 +42,8 @@ class ConversationScreen extends StatefulWidget {
   State<ConversationScreen> createState() => _ConversationScreenState();
 }
 
-class _ConversationScreenState extends State<ConversationScreen> {
+class _ConversationScreenState extends State<ConversationScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _inputController = TextEditingController();
   final TextEditingController _transcriptController = TextEditingController();
   final FocusNode _inputFocusNode = FocusNode();
@@ -63,10 +64,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _transcriptController.addListener(() => setState(() {}));
     _restoreDraft();
     if (widget.enableSpokenPractice) {
       _initSpeech();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      // Release mic and preserve draft when the app is interrupted/backgrounded.
+      _saveDraft();
+      _releaseSpeech();
     }
   }
 
@@ -146,12 +159,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    // Fire-and-forget: persist latest draft and release microphone resources.
     _saveDraft();
     _speech.cancel();
     _inputController.dispose();
     _transcriptController.dispose();
     _inputFocusNode.dispose();
     super.dispose();
+  }
+
+  Future<void> _releaseSpeech() async {
+    if (_isListening) {
+      await _speech.stopListening();
+    } else {
+      await _speech.cancel();
+    }
+    if (mounted) {
+      setState(() => _isListening = false);
+    }
   }
 
   Future<void> _openPauseControls() async {
@@ -161,6 +187,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
     );
     if (!mounted || action == null) return;
     await _saveDraft();
+    await _releaseSpeech();
     switch (action) {
       case SessionAction.pause:
         widget.onPause();
@@ -273,7 +300,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       _isListening = true;
       _inlineNotice = null;
     });
-    await _speech.startListening(
+    final started = await _speech.startListening(
       onResult: (result) {
         if (!mounted) return;
         setState(() {
@@ -290,6 +317,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
         });
       },
     );
+    if (!started && mounted) {
+      setState(() {
+        _isListening = false;
+        _speechStatus =
+            'Could not start the microphone. You can keep typing your reply instead.';
+      });
+    }
   }
 
   @override
@@ -324,6 +358,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           IconButton(
             onPressed: () async {
               await _saveDraft();
+              await _releaseSpeech();
               widget.onExit();
             },
             tooltip: 'Leave conversation for now',
@@ -335,12 +370,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
         child: Column(
           children: [
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                itemCount: _messages.length,
-                itemBuilder: (context, index) =>
-                    DialogueBubble(message: _messages[index]),
-              ),
+              child: _messages.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.lg),
+                        child: Text(
+                          'This scenario could not be loaded fully. You can go back and choose another practice, or type a reply if you want to continue.',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(AppSpacing.md),
+                      itemCount: _messages.length,
+                      itemBuilder: (context, index) =>
+                          DialogueBubble(message: _messages[index]),
+                    ),
             ),
             if (_inlineNotice != null)
               Padding(
@@ -382,7 +430,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
               statusMessage: _speechStatus,
               transcriptController: _transcriptController,
               onToggleListening: _toggleListening,
-              onTranscriptChanged: (_) => _saveDraft(),
+              onTranscriptChanged: (_) {},
               onUseTranscript: _useTranscript,
             ),
             if (widget.choices.isNotEmpty)
@@ -450,7 +498,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         focusNode: _inputFocusNode,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _sendCustomReply(),
-                        onChanged: (_) => _saveDraft(),
                         decoration: const InputDecoration(
                           hintText: 'Or type your own reply...',
                           helperText: 'Text input is always available.',

@@ -112,7 +112,13 @@ class ScenarioRepository {
     ),
   ];
 
-  List<Scenario> getAll() => _scenarios.where(_isValid).toList();
+  static final List<Scenario> _validScenarios =
+      List.unmodifiable(_scenarios.where(_isValid));
+
+  /// Number of bundled scenarios skipped due to invalid data.
+  int get invalidScenarioCount => _scenarios.length - _validScenarios.length;
+
+  List<Scenario> getAll() => _validScenarios;
 
   List<Scenario> filter({
     String query = '',
@@ -120,8 +126,7 @@ class ScenarioRepository {
     Set<String> skippedIds = const {},
   }) {
     final normalized = query.trim().toLowerCase();
-    final safeScenarios = _scenarios.where(_isValid).toList();
-    return safeScenarios.where((scenario) {
+    return _validScenarios.where((scenario) {
       if (skippedIds.contains(scenario.id)) return false;
       if (category != null && scenario.category != category) return false;
       if (normalized.isEmpty) return true;
