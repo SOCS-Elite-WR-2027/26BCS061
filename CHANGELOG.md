@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [aadee7d] - 2026-12-23 13:36:00 IST
+
+- **Progression**: `0c3615e` --> `a4cd5bc` --> `aadee7d`
+- **Old Commit Hash**: `0c3615e`
+- **New Commit Hash**: `aadee7d`
+- **Timestamp (IST)**: `2026-12-23 13:36:00 IST`
+- **Commit Message**: `dialogue engine`
+
+### Progression Summary
+Added the pure-Dart, UI-independent state-machine dialogue engine in `Source-Code/lib/engine/dialogue_engine.dart`.
+Implemented `DialogueValidator.validate()` to verify start nodes, target links, non-terminal options, and DFS cycle detection rejecting looping branches.
+Implemented `DialogueEngine` with `loadScenario()`, `chooseOption()`, `retryLastStep()`, `retryScenario()`, and `safeExit()` to record choices and support multiple endings.
+Kept zero Flutter UI imports inside the engine so it can be unit-tested independently.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-23__13-06-24.log` remains empty (0 bytes) with no new keystrokes recorded during this step.
+The latest non-empty log is still `2026-12-23__12-00-40.log` (3,864 bytes, last updated `2026-12-23 12:58:54`).
+Because no active session keystrokes were captured for the dialogue engine, this entry documents the committed file directly.
+Check that the Windows keylogger is running if you want live keystrokes captured for upcoming commits.
+
+---
+
 ## [0c3615e] - 2026-12-23 13:27:00 IST
 
 - **Progression**: `033da7f` --> `99b8534` --> `0c3615e`
