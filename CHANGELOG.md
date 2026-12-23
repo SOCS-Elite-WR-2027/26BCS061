@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f8922fa] - 2026-12-23 12:59:00 IST
+
+- **Progression**: `926cfb2` --> `f2edd1b` --> `f8922fa`
+- **Old Commit Hash**: `926cfb2`
+- **New Commit Hash**: `f8922fa`
+- **Timestamp (IST)**: `2026-12-23 12:59:00 IST`
+- **Commit Message**: `Home dashboard`
+
+### Progression Summary
+Built the BoundaryBuddy Home Dashboard under `Source-Code/lib/` using the Material 3 design system.
+Added pure-Dart models for `ScenarioCategory` (`Saying No`, `Asking for Help`, `Handling Pushy People`) and `DashboardSummary` / `RecentSessionItem`.
+Added accessible widgets for the assertive communication explainer (`AssertiveIntroCard`) and category cards (`CategoryCard`).
+Created `HomeScreen` with a prominent Start Practice button, no-sign-in reassurance, progress summary card, scenario categories, and recent sessions with Replay support.
+
+### Keylogger Report
+No newer keystrokes were recorded after the previous entry; `setup/keylogger/Windows/logs/2026-12-23__12-00-40.log` remains empty (0 bytes).
+The latest non-empty log is still `2026-12-23__11-48-07.log` (687 bytes) from the earlier `.agents/` relocation session.
+Because no active session keystrokes were captured for this step, this entry documents the staged Home Dashboard files directly.
+Check that the Windows keylogger is running if you want live keystrokes captured for upcoming commits.
+
+---
+
 ## [926cfb2] - 2026-12-23 12:37:30 IST
 
 - **Progression**: `c37ea18` --> `66a734f` --> `926cfb2`
