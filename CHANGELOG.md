@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f0450e6] - 2026-12-24 15:36:37 IST
+
+- **Progression**: `389e9e7` --> `790bec3` --> `f0450e6`
+- **Old Commit Hash**: `389e9e7`
+- **New Commit Hash**: `f0450e6`
+- **Timestamp (IST)**: `2026-12-24 15:36:37 IST`
+- **Commit Message**: `Build the conversation screen`
+
+### Progression Summary
+Added `Source-Code/lib/data/seed_dialogues.dart` to generate a branching dialogue (`start` → `pushback` → `end`) for each scenario.
+Built `Source-Code/lib/screens/conversation_screen.dart` with chat bubbles, ready-made reply choices, and a keyboard-accessible custom reply box (`TextInputAction.send`).
+Added a pause menu bottom sheet (Resume, Restart scenario, Leave), a separate supportive feedback area, a confidence self-check slider, and Replay/Done controls.
+Updated `Source-Code/lib/app.dart` to open `ConversationScreen` on scenario selection and save completed sessions to `AppState`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created while building the conversation screen.
+This commit records the chat-style conversation milestone following `389e9e7`.
+
+---
+
 ## [389e9e7] - 2026-12-24 15:33:57 IST
 
 - **Progression**: `1f95844` --> `e9d70ce` --> `389e9e7`
