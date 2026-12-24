@@ -1,44 +1,28 @@
-# Project Template
+# Project template and scaffolding (`setup/`)
 
-Reusable Flutter project template with four top-level folders, an agent commit-progression
-skill, a Windows keylogger, a changelog, and a ready-to-paste build prompt.
+This folder holds the reusable project scaffolding, the Windows keylogger, and the commit
+workflow instructions used by BoundaryBuddy. The application source lives in
+`Source-Code/`.
 
 ## Folder contract
 
 | Folder | Purpose |
 |---|---|
-| `assets/` | Screenshots in `assets/screenshots/` for README, changelog and store listings. |
-| `setup/` | Template scaffolding: `.agents/` (commit agent), `keylogger/`, `AGENTS.md`, `COMMIT_COMMAND.md`, this README. |
-| `apk/` | Release APKs copied here after `flutter build apk --release`. Generated, never hand-edited. |
 | `Source-Code/` | The Flutter application. All `flutter` commands run from inside this folder. |
+| `apk/` | Release APK instructions and the local generated copy `BoundaryBuddy.apk`. The published asset lives on the latest GitHub Release. |
+| `assets/` | Screenshot guidelines and `assets/screenshots/` (currently only `.gitkeep`; no screenshots committed yet). |
+| `setup/` | Template scaffolding: `AGENTS.md`, `COMMIT_COMMAND.md`, the keylogger, and this README. |
+| `.agents/` | Root copy of the `commit-progression-changelog-builder` skill (`SKILL.md` + `scripts/update_changelog.py`). |
+| `.github/workflows/` | `build-apk.yml`: CI that builds and publishes the release APK. |
 
-## Quick start (for a new project)
+## Agent and commit workflow
 
-1. Copy the four folders into the new repository.
-2. Open your AI chat, add/select an agent or model, then paste the block in `PROMPT.md`,
-   filling in **app name**, **statement** and **outcome**.
-3. The agent scaffolds the Flutter app in `Source-Code/`, verifies analyze/test/build, copies the APK
-   into `apk/`, activates the commit agent, and reports the keylogger status.
-
-## The commit agent
-
-`setup/.agents/skills/commit-progression-changelog-builder/` contains `SKILL.md` and
-`scripts/update_changelog.py`. Workflow per commit:
-
-1. You stage files and the agent asks for a commit message.
-2. Primary commit with your message.
-3. A progression entry (2-3 line Progression Summary + 2-3 line Keylogger Report) is prepended
-   to `CHANGELOG.md` and committed separately as `docs(changelog): record progression for <hash>`.
-4. Both commits are pushed to `origin`.
-
-There is exactly **one** copy of the agent and keylogger, both inside `setup/`. Do not copy
-them to the repository root. OpenCode only auto-discovers `.agents/` at the root, so wire the
-nested skill up with a single `opencode.json` at the project root:
+The repository root `opencode.json` wires the commit workflow:
 
 ```json
 {
   "$schema": "https://opencode.ai/config.json",
-  "skills": ["./setup/.agents/skills"],
+  "skills": ["./.agents/skills"],
   "instructions": ["setup/AGENTS.md"],
   "commands": {
     "commit": {
@@ -49,13 +33,17 @@ nested skill up with a single `opencode.json` at the project root:
 }
 ```
 
-`/commit` is defined by that config and reads its prompt text from `setup/COMMIT_COMMAND.md`
-(skills alone never appear in the `/` menu).
+Per checkpoint, two commits are created and pushed to `origin`:
 
-Helper script (run from the repository root):
+1. **Primary commit** with the user's chosen message containing the staged changes.
+2. **Changelog commit** `docs(changelog): record progression for <short-hash>` that prepends a
+   Progression Summary and Keylogger Report to `CHANGELOG.md`.
+
+The skill lives at `.agents/skills/commit-progression-changelog-builder/SKILL.md`. Its
+helper script (run from the repository root with Python) is:
 
 ```powershell
-python setup/.agents/skills/commit-progression-changelog-builder/scripts/update_changelog.py `
+python .agents/skills/commit-progression-changelog-builder/scripts/update_changelog.py `
   --changelog CHANGELOG.md --from-git `
   --keylog-dir setup/keylogger/Windows/logs `
   --summary "<3-4 line summary>" `
@@ -63,23 +51,32 @@ python setup/.agents/skills/commit-progression-changelog-builder/scripts/update_
   --auto-commit --auto-push
 ```
 
-## The keylogger
+The helper requires Python; when Python is unavailable, update `CHANGELOG.md` manually in
+the same format and create the second commit separately.
 
-`setup/keylogger/Windows/klog_main.cpp` is a low-level Windows keyboard hook. It is **source only** —
-there is no compiled binary in this template.
+## The Windows keylogger
+
+`setup/keylogger/Windows/klog_main.cpp` is a low-level Windows keyboard hook. The scripts in
+`setup/keylogger/Windows/` build and manage it:
 
 ```powershell
 cd setup\keylogger\Windows
-.\build.ps1     # compiles klog.exe (needs Visual Studio Build Tools, C++ workload)
-.\run.ps1       # starts it in the background, working directory set correctly
-.\check.ps1     # reports BUILT / RUNNING / LOGGING
+.\build.ps1     # compiles klog.exe with MSVC cl.exe (Visual Studio Build Tools, C++ workload)
+.\run.ps1       # starts klog.exe in the background with the correct working directory
+.\check.ps1     # read-only status: BUILT / RUNNING / LOGGING + newest log file
 ```
 
-It writes `logs\YYYY-MM-DD__HH-MM-SS.log`, which the commit agent reads for the Keylogger
-Report. If `cl.exe` is unavailable the build script says so plainly; the commit agent then
-records "No keylogger log recorded for this session" instead of inventing content.
+Logs are written to `setup/keylogger/Windows/logs/YYYY-MM-DD__HH-MM-SS.log`. The commit agent
+reads the newest `.log` for the Keylogger Report. `*.log` is gitignored while `logs/.gitkeep`
+keeps the directory present. The generated `klog.exe`/object files are also gitignored. If
+`cl.exe` is unavailable, `build.ps1` says so plainly and no log is produced for that
+session; do not invent keylogger content.
 
-## Root `.gitignore`
+## Other notes
 
-`*.log` is ignored, so session logs stay local; `setup/keylogger/Windows/logs/.gitkeep` keeps
-the directory in the repository. `android/local.properties` is machine-specific and ignored.
+- `PROMPT.md` at the repository root contains the original five-step build prompt used to
+  scaffold projects from this template.
+- Never commit secrets, `android/local.properties`, build output (`build/`, `.dart_tool/`),
+  or session logs.
+- `opencode.json` at the repository root is the single root configuration; do not duplicate
+  the skill into `setup/.agents/`.
