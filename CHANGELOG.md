@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [344f684] - 2026-12-24 15:40:07 IST
+
+- **Progression**: `ccfe3f1` --> `2182f32` --> `344f684`
+- **Old Commit Hash**: `ccfe3f1`
+- **New Commit Hash**: `344f684`
+- **Timestamp (IST)**: `2026-12-24 15:40:07 IST`
+- **Commit Message**: `Make the conversation flow work and Allow users to write their own replies`
+
+### Progression Summary
+Upgraded `Source-Code/lib/services/conversation_engine.dart` to validate `startNodeId` and graph links (`validateGraph()`), guard against endless loops (`_visitedNodeIds` and `maxSteps = 12`), and support `safeExit()` and `replay()`.
+Added `Source-Code/lib/services/reply_analyser.dart` using transparent offline keyword and pattern rules to classify custom replies (`respectful`, `hesitant`, `blunt`).
+Explicitly flagged unclear, blank, or vague replies (`isClear: false`) with helpful suggestions instead of pretending to understand them.
+Updated `Source-Code/lib/screens/conversation_screen.dart` to connect `ReplyAnalyser` to the custom reply box.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created while implementing the conversation engine and custom reply analyser.
+This commit records the engine and free-text reply milestone following `ccfe3f1`.
+
+---
+
 ## [ccfe3f1] - 2026-12-24 15:38:13 IST
 
 - **Progression**: `f0450e6` --> `48c8110` --> `ccfe3f1`
