@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [389e9e7] - 2026-12-24 15:33:57 IST
+
+- **Progression**: `1f95844` --> `e9d70ce` --> `389e9e7`
+- **Old Commit Hash**: `1f95844`
+- **New Commit Hash**: `389e9e7`
+- **Timestamp (IST)**: `2026-12-24 15:33:57 IST`
+- **Commit Message**: `.Set up navigation and Add the scenario list`
+
+### Progression Summary
+Updated `Source-Code/lib/app.dart` to connect the 4-tab `NavigationBar` (`Home`, `Practice`, `Progress`, `Settings`) and pass selected categories into `PracticeHubScreen`.
+Added `learningGoal` to `Scenario` and created `Source-Code/lib/data/seed_scenarios.dart` with 9 offline scenarios across *Saying No*, *Asking for Help*, and *Responding to Pressure*.
+Added `Source-Code/lib/widgets/scenario_tile.dart` and `Source-Code/lib/screens/practice_hub_screen.dart` with search, category filter chips, and zero-penalty skip/undo support.
+Added `Source-Code/lib/screens/settings_screen.dart` with dark theme, gentle tips, and optional speech input toggles.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created while building navigation, settings, and the searchable scenario list.
+This commit records the navigation and scenario-list milestone following `1f95844`.
+
+---
+
 ## [1f95844] - 2026-12-24 15:31:39 IST
 
 - **Progression**: `4bed5df` --> `8ecfcee` --> `1f95844`
