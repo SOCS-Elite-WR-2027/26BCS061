@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1fc79af] - 2026-12-24 10:43:45 IST
+
+- **Progression**: `837cb2f` --> `1fc79af`
+- **Old Commit Hash**: `837cb2f`
+- **New Commit Hash**: `1fc79af`
+- **Timestamp (IST)**: `2026-12-24 10:43:45 IST`
+- **Commit Message**: `fix: repair phrase deletion and stabilize tests and conversation layout`
+
+### Progression Summary
+Fixed the `PhraseLibraryState.deletePersonalPhrase` compile error by comparing entry counts instead of using the void `removeWhere` result, and removed an unused import plus updated a deprecated dropdown parameter.
+Made `ConversationScreen` resilient on short screens by giving messages a scroll area, capping and scrolling the feedback/choices panel, and auto-scrolling to new messages; `ScenarioCatalogueScreen` now supplies its own `Scaffold`.
+Updated the home replay and settings deletion widget tests to scroll to off-screen controls, made `Delete all local data` remove the stored preferences key via a new `SettingsStorageService.clear()`, and configured `analysis_options.yaml` to ignore Flutter 3.50 material import deprecation notices.
+The CI workflow no longer masks analyze/test failures with `continue-on-error`.
+
+### Keylogger Report
+The newest available log is `setup/keylogger/Windows/logs/2026-12-23__20-00-27.log` (9083 bytes, 59 lines, last written 2026-12-23 20:20:01 IST).
+It records clipboard copy/paste and typing activity across WhatsApp and the VS Code opencode window (`Common-Template`), ending with repeated backspace input; no newer log was written during this session, and no private log content was committed.
+
+---
+
 ## [837cb2f] - 2026-12-24 10:29:06 IST
 
 - **Progression**: `0e3a768` --> `29552c9` --> `837cb2f`
