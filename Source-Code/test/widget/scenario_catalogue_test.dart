@@ -47,13 +47,13 @@ void main() {
 
     // skip first scenario
     await tester.tap(find.widgetWithText(TextButton, 'Skip').first);
-    await tester.pump(); // show snackbar
+    await tester.pumpAndSettle(); // show snackbar
     expect(find.textContaining('Skipped for now'), findsOneWidget);
     expect(find.textContaining('no penalty'), findsWidgets);
 
     // undo
     await tester.tap(find.text('Undo'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Declining a last-minute extra shift'), findsOneWidget);
   });
 }
