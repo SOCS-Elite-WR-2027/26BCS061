@@ -7,6 +7,7 @@ import '../models/response_option.dart';
 import '../models/scenario.dart';
 import '../services/conversation_engine.dart';
 import '../services/feedback_service.dart';
+import '../services/reply_analyser.dart';
 
 /// Chat-style conversation screen with clear dialogue bubbles, ready-made
 /// reply choices, custom reply input (keyboard-accessible), a pause menu,
@@ -30,6 +31,7 @@ class ConversationScreen extends StatefulWidget {
 class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _replyController = TextEditingController();
   final FeedbackService _feedbackService = const FeedbackService();
+  final ReplyAnalyser _replyAnalyser = const ReplyAnalyser();
   late ConversationEngine _engine;
   final List<_ChatBubble> _messages = [];
   FeedbackReport? _feedback;
@@ -78,12 +80,30 @@ class _ConversationScreenState extends State<ConversationScreen> {
   void _handleFreeText() {
     final text = _replyController.text.trim();
     if (text.isEmpty) return;
-    _replyController.clear();
 
+    final analysis = _replyAnalyser.analyse(text);
+    if (!analysis.isClear) {
+      setState(() {
+        _feedback = FeedbackReport(
+          headline: 'Reply needs a bit more clarity',
+          strengthSummary: analysis.feedback,
+          gentleSuggestion: 'You can edit your reply or tap a ready-made choice.',
+          samplePhrasing: widget.scenario.samplePhrasing,
+          encouragement: 'No rush — clear boundaries take practice.',
+        );
+      });
+      return;
+    }
+
+    _replyController.clear();
     setState(() {
       _messages.add(_ChatBubble(text: text, isUser: true));
       final nextId = _engine.currentNode?.id == 'start' ? 'pushback' : 'end';
-      final next = _engine.submitFreeText(text, nextNodeId: nextId);
+      final next = _engine.submitFreeText(
+        text,
+        style: analysis.style,
+        nextNodeId: nextId,
+      );
       if (next != null) {
         _messages.add(_ChatBubble(text: next.promptText, isUser: false));
       }
