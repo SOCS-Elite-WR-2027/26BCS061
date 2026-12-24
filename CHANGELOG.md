@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [837cb2f] - 2026-12-24 10:29:06 IST
+
+- **Progression**: `0e3a768` --> `29552c9` --> `837cb2f`
+- **Old Commit Hash**: `0e3a768`
+- **New Commit Hash**: `837cb2f`
+- **Timestamp (IST)**: `2026-12-24 10:29:06 IST`
+- **Commit Message**: `ci: build release APK and publish to GitHub releases`
+
+### Progression Summary
+Added a manually dispatched GitHub Actions workflow that generates the Android platform project, configures microphone and speech-recognition manifest entries, and builds the release APK.
+The workflow runs Flutter analyze and tests for recorded diagnostics, uploads the APK as a workflow artifact, and can create or update the latest GitHub Release with BoundaryBuddy.apk.
+No application source code was changed in this commit; the workflow is the reproducible route used to produce and publish the APK.
+
+### Keylogger Report
+The newest available log remains `setup/keylogger/Windows/logs/2026-12-23__20-00-27.log` (9083 bytes, last written 2026-12-23 20:20 IST), showing VS Code/opencode commands, clipboard actions, and editing keystrokes from the prior session.
+No newer keylogger log was recorded during this session, so this report pairs that latest log with direct inspection of the staged workflow file.
+The log folder remains local and gitignored; no private content or secrets were staged.
+
+---
+
 ## [0e3a768] - 2026-12-24 09:03:38 IST
 
 - **Progression**: `68fb019` --> `9cea8e5` --> `0e3a768`
