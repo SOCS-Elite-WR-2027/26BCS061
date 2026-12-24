@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ccfe3f1] - 2026-12-24 15:38:13 IST
+
+- **Progression**: `f0450e6` --> `48c8110` --> `ccfe3f1`
+- **Old Commit Hash**: `f0450e6`
+- **New Commit Hash**: `ccfe3f1`
+- **Timestamp (IST)**: `2026-12-24 15:38:13 IST`
+- **Commit Message**: `Write the practice conversations`
+
+### Progression Summary
+Expanded `Source-Code/lib/data/seed_dialogues.dart` (+282 / -63 lines) with original, stereotype-free branching dialogues.
+Added tailored conversations for declining an extra task, asking a teacher for help, clarifying instructions with a colleague, and responding to repeated pressure.
+Included respectful reply variations, hesitant alternatives with gentle tips, and realistic responses from the virtual partner.
+Kept a clean fallback branching dialogue for the remaining scenarios in `seed_scenarios.dart`.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created while writing the branching practice conversations.
+This commit records the practice-content milestone following `f0450e6`.
+
+---
+
 ## [f0450e6] - 2026-12-24 15:36:37 IST
 
 - **Progression**: `389e9e7` --> `790bec3` --> `f0450e6`
