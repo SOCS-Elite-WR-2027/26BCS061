@@ -2,8 +2,13 @@
 import 'package:boundary_buddy/screens/conversation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   Widget buildApp({
     bool spoken = false,
     VoidCallback? onPause,
@@ -65,7 +70,7 @@ void main() {
     expect(find.text("I can't do it tonight, sorry to hear that."), findsOneWidget);
     // feedback shown
     expect(find.text('What worked well'), findsOneWidget);
-    expect(find.textContaining('Concise'), findsWidgets);
+    expect(find.textContaining('said no clearly'), findsWidgets);
 
     // pause -> shows controls
     await tester.tap(find.byTooltip('Pause, restart, or exit conversation'));

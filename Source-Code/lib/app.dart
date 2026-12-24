@@ -736,11 +736,13 @@ class _SettingsTabView extends StatelessWidget {
       await progress.resetProgress();
       reflections.clear();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Local progress was cleared. You can start fresh anytime.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Local progress was cleared. You can start fresh anytime.'),
+            ),
+          );
       }
     }
   }
@@ -772,11 +774,13 @@ class _SettingsTabView extends StatelessWidget {
       await settings.resetToDefaults();
       await ConversationDraftService().clear();
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Local data was deleted. Settings were reset to defaults.'),
-          ),
-        );
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(
+              content: Text('Local data was deleted. Settings were reset to defaults.'),
+            ),
+          );
       }
     }
   }

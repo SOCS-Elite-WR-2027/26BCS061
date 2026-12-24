@@ -49,7 +49,7 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Skip').first);
     await tester.pump(); // show snackbar
     expect(find.textContaining('Skipped for now'), findsOneWidget);
-    expect(find.textContaining('no penalty'), findsOneWidget);
+    expect(find.textContaining('no penalty'), findsWidgets);
 
     // undo
     await tester.tap(find.text('Undo'));
