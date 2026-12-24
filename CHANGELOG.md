@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [1f95844] - 2026-12-24 15:31:39 IST
+
+- **Progression**: `4bed5df` --> `8ecfcee` --> `1f95844`
+- **Old Commit Hash**: `4bed5df`
+- **New Commit Hash**: `1f95844`
+- **Timestamp (IST)**: `2026-12-24 15:31:39 IST`
+- **Commit Message**: `Create the app design and Build the home screen`
+
+### Progression Summary
+Added `Source-Code/lib/theme/app_theme.dart` with a calm teal/sage Material 3 light and dark theme, rounded cards, and easy-to-tap button sizes.
+Added `Source-Code/lib/widgets/category_card.dart` with accessible `Semantics` labels for the three scenario categories.
+Built `Source-Code/lib/screens/home_screen.dart` with **Start Practice**, a short explanation of assertive communication, categories, progress snapshot, and recent sessions (no sign-in needed).
+Wired `Source-Code/lib/app.dart` and `Source-Code/lib/main.dart` with a 4-tab `NavigationBar` (`Home`, `Practice`, `Journal`, `Progress`).
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created while building the Material 3 theme and Home screen.
+This commit records the app design and Home screen milestone following `4bed5df`.
+
+---
+
 ## [4bed5df] - 2026-12-24 15:29:16 IST
 
 - **Progression**: `42d7aed` --> `7704813` --> `4bed5df`
