@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [6399505] - 2026-12-24 10:47:20 IST
+
+- **Progression**: `1fc79af` --> `6399505`
+- **Old Commit Hash**: `1fc79af`
+- **New Commit Hash**: `6399505`
+- **Timestamp (IST)**: `2026-12-24 10:47:20 IST`
+- **Commit Message**: `fix: align widget tests and snackbar feedback with actual app behavior`
+
+### Progression Summary
+Updated `_SettingsTabView` confirmation flows to hide the current snackbar before showing the next one, so the "Local data was deleted" message appears immediately after a prior reset-progress message.
+Corrected stale widget-test expectations: the scenario catalogue test now checks the skip snackbar separately from other "no penalty" copy, and the conversation test now mocks `SharedPreferences` and asserts the actual free-text feedback phrase.
+No application features or storage formats were changed beyond the snackbar sequencing.
+
+### Keylogger Report
+The newest available log remains `setup/keylogger/Windows/logs/2026-12-23__20-00-27.log` (9083 bytes, last written 2026-12-23 20:20:01 IST).
+It shows clipboard copy/paste and typing across WhatsApp and the VS Code opencode window (`Common-Template`) and ends with repeated backspace input; no newer session log was available, and the log itself stays local and gitignored.
+
+---
+
 ## [1fc79af] - 2026-12-24 10:43:45 IST
 
 - **Progression**: `837cb2f` --> `1fc79af`
