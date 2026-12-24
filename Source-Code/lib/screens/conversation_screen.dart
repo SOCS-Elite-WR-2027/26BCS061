@@ -35,6 +35,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   late ConversationEngine _engine;
   final List<_ChatBubble> _messages = [];
   FeedbackReport? _feedback;
+  bool _hideFeedback = false;
   bool _isPaused = false;
   int _confidence = 3;
 
@@ -197,6 +198,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
         title: Text(widget.scenario.title),
         actions: [
           IconButton(
+            tooltip: 'Show hint',
+            icon: const Icon(Icons.lightbulb_outline_rounded),
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('Hint: ${widget.scenario.samplePhrasing}'),
+                ),
+              );
+            },
+          ),
+          IconButton(
             tooltip: _isPaused ? 'Paused' : 'Pause session',
             icon: const Icon(Icons.pause_circle_outline_rounded),
             onPressed: _showPauseSheet,
@@ -271,10 +283,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
           ),
 
           // Separate supportive feedback area
-          if (_feedback != null)
+          if (_feedback != null && !_hideFeedback)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               decoration: BoxDecoration(
                 color: scheme.secondaryContainer.withOpacity(0.55),
                 border: Border(
@@ -284,25 +296,61 @@ class _ConversationScreenState extends State<ConversationScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    _feedback!.headline,
-                    style: textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: scheme.onSecondaryContainer,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _feedback!.isUncertain
+                              ? '${_feedback!.headline} (Uncertain)'
+                              : _feedback!.headline,
+                          style: textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: scheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(() => _hideFeedback = true),
+                        child: const Text('Skip'),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 4),
                   Text(
                     '${_feedback!.strengthSummary} ${_feedback!.gentleSuggestion}',
                     style: textTheme.bodySmall?.copyWith(
                       color: scheme.onSecondaryContainer,
                     ),
                   ),
+                  if (_feedback!.whySuggestion.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      'Why: ${_feedback!.whySuggestion}',
+                      style: textTheme.bodySmall?.copyWith(
+                        color: scheme.onSecondaryContainer.withOpacity(0.85),
+                      ),
+                    ),
+                  ],
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () {
+                        setState(() => _hideFeedback = true);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Noted — feedback is only a suggestion, not a rule.',
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Disagree'),
+                    ),
+                  ),
                 ],
               ),
             ),
 
-          // Keyboard-accessible custom reply box
+          // Keyboard-accessible custom reply box + optional microphone button
           if (!isComplete)
             SafeArea(
               top: false,
@@ -310,6 +358,21 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
                 child: Row(
                   children: [
+                    IconButton(
+                      tooltip: 'Optional voice input (never judges emotion)',
+                      icon: const Icon(Icons.mic_none_rounded),
+                      onPressed: _isPaused
+                          ? null
+                          : () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Optional speech-to-text is ready when enabled on device. Text input is always available.',
+                                  ),
+                                ),
+                              );
+                            },
+                    ),
                     Expanded(
                       child: TextField(
                         controller: _replyController,
