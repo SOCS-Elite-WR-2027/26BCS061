@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import 'models/scenario.dart';
+import 'models/user_preferences.dart';
 import 'screens/home_screen.dart';
+import 'screens/practice_hub_screen.dart';
+import 'screens/settings_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
 /// Root widget for BoundaryBuddy with Material 3 light/dark themes
-/// and bottom navigation (no sign-in required).
+/// and easy navigation between Home, Practice, Progress, and Settings.
 class BoundaryBuddyApp extends StatefulWidget {
   const BoundaryBuddyApp({super.key, required this.appState});
 
@@ -18,9 +21,25 @@ class BoundaryBuddyApp extends StatefulWidget {
 
 class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
   int _selectedIndex = 0;
+  ScenarioCategory? _practiceCategory;
 
   void _openPractice([ScenarioCategory? category]) {
-    setState(() => _selectedIndex = 1);
+    setState(() {
+      _practiceCategory = category;
+      _selectedIndex = 1;
+    });
+  }
+
+  void _onSelectScenario(Scenario scenario) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Selected "${scenario.title}" — conversation view coming next.'),
+      ),
+    );
+  }
+
+  void _updatePreferences(UserPreferences next) {
+    setState(() => widget.appState.updatePreferences(next));
   }
 
   @override
@@ -33,17 +52,17 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
         totalCompleted: widget.appState.totalCompleted,
         replayCount: widget.appState.replayCount,
       ),
-      const _PlaceholderTab(
-        title: 'Practice',
-        message: 'Scenario selection and branching conversations come next.',
-      ),
-      const _PlaceholderTab(
-        title: 'Journal',
-        message: 'Your saved sessions and personal scripts will appear here.',
+      PracticeHubScreen(
+        initialCategory: _practiceCategory,
+        onSelectScenario: _onSelectScenario,
       ),
       const _PlaceholderTab(
         title: 'Progress',
         message: 'Gentle milestones and confidence trends will appear here.',
+      ),
+      SettingsScreen(
+        preferences: widget.appState.preferences,
+        onChanged: _updatePreferences,
       ),
     ];
 
@@ -72,14 +91,14 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
               label: 'Practice',
             ),
             NavigationDestination(
-              icon: Icon(Icons.book_outlined),
-              selectedIcon: Icon(Icons.book_rounded),
-              label: 'Journal',
-            ),
-            NavigationDestination(
               icon: Icon(Icons.insights_outlined),
               selectedIcon: Icon(Icons.insights_rounded),
               label: 'Progress',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.settings_outlined),
+              selectedIcon: Icon(Icons.settings_rounded),
+              label: 'Settings',
             ),
           ],
         ),

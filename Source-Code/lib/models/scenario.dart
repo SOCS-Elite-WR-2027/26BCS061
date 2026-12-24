@@ -33,6 +33,7 @@ class Scenario {
     required this.category,
     required this.difficulty,
     required this.summary,
+    required this.learningGoal,
     required this.startNodeId,
     required this.samplePhrasing,
   });
@@ -42,6 +43,7 @@ class Scenario {
   final ScenarioCategory category;
   final ScenarioDifficulty difficulty;
   final String summary;
+  final String learningGoal;
   final String startNodeId;
   final String samplePhrasing;
 }
