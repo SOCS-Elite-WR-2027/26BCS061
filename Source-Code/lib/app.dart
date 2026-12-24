@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'models/practice_session.dart';
 import 'models/scenario.dart';
 import 'models/user_preferences.dart';
+import 'screens/conversation_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/practice_hub_screen.dart';
 import 'screens/settings_screen.dart';
@@ -30,10 +32,15 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
     });
   }
 
-  void _onSelectScenario(Scenario scenario) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Selected "${scenario.title}" — conversation view coming next.'),
+  void _onSelectScenario(BuildContext context, Scenario scenario) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ConversationScreen(
+          scenario: scenario,
+          onComplete: (PracticeSession session) {
+            setState(() => widget.appState.addSession(session));
+          },
+        ),
       ),
     );
   }
@@ -54,7 +61,7 @@ class _BoundaryBuddyAppState extends State<BoundaryBuddyApp> {
       ),
       PracticeHubScreen(
         initialCategory: _practiceCategory,
-        onSelectScenario: _onSelectScenario,
+        onSelectScenario: (scenario) => _onSelectScenario(context, scenario),
       ),
       const _PlaceholderTab(
         title: 'Progress',
