@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [7836740] - 2026-12-24 15:12:52 IST
+
+- **Progression**: `284228b` --> `7836740`
+- **Old Commit Hash**: `284228b`
+- **New Commit Hash**: `7836740`
+- **Timestamp (IST)**: `2026-12-24 15:12:52 IST`
+- **Commit Message**: `understand the project`
+
+### Progression Summary
+Added the compiled Windows keylogger binary `setup/keylogger/Windows/klog_logger.exe` (66,485 bytes) to the repository on branch `24dec26-cslab`.
+No source code, configuration, or documentation files were modified in this commit.
+This checkpoint follows `284228b`, which moved the `.agents/` folder to the repository root.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` captures a brief session starting at `2026-12-24T14:54:27` in VS Code (`PROMPT.md` and the log file itself).
+It records minimal test keystrokes (`s`, `swwswsws`) while viewing the repository files.
+It also shows a brief switch to Google Chrome (WhatsApp) with typed characters followed by backspaces.
+The log confirms the Windows keylogger is active and writing entries, though it contains no code edits matching the binary.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
