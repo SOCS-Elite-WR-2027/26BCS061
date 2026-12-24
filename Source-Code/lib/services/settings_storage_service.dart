@@ -37,6 +37,14 @@ class SettingsStorageService {
     await prefs.setString(storageKey, jsonEncode(settings.toJson()));
   }
 
+  Future<void> clear() async {
+    _cache = AppSettings.defaults;
+    final prefs = _prefs ?? await _safeGetInstance();
+    _prefs = prefs;
+    if (prefs == null) return;
+    await prefs.remove(storageKey);
+  }
+
   Future<SharedPreferences?> _safeGetInstance() async {
     try {
       return await SharedPreferences.getInstance();

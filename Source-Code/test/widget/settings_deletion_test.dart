@@ -22,6 +22,15 @@ void main() {
     await tester.tap(find.text('Settings'));
     await tester.pumpAndSettle();
 
+    final settingsScrollable = find.descendant(
+      of: find.byType(ListView).last,
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Reset progress'),
+      300,
+      scrollable: settingsScrollable,
+    );
     expect(find.text('Reset progress'), findsOneWidget);
     expect(find.text('Delete all local data'), findsOneWidget);
 
@@ -39,6 +48,11 @@ void main() {
     expect(prefs.getString('boundary_buddy_settings_v1'), isNotNull);
 
     // Delete all local data
+    await tester.scrollUntilVisible(
+      find.text('Delete all local data'),
+      200,
+      scrollable: settingsScrollable,
+    );
     await tester.tap(find.text('Delete all local data'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete local data'));

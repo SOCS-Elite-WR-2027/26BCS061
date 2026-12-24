@@ -78,9 +78,10 @@ class PhraseLibraryState extends ChangeNotifier {
   }
 
   void deletePersonalPhrase(String id) {
-    final removed = _entries.removeWhere(
+    final before = _entries.length;
+    _entries.removeWhere(
       (entry) => entry.id == id && entry.isPersonal,
     );
-    if (removed > 0) notifyListeners();
+    if (_entries.length < before) notifyListeners();
   }
 }

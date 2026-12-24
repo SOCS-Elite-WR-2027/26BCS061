@@ -55,7 +55,7 @@ class _PhraseLibraryScreenState extends State<PhraseLibraryScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 DropdownButtonFormField<ScenarioCategory>(
-                  value: category,
+                  initialValue: category,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: [
                     for (final item in ScenarioCategory.values)

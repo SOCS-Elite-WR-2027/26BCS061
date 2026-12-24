@@ -68,10 +68,11 @@ class _ScenarioCatalogueScreenState extends State<ScenarioCatalogueScreen> {
     );
     final invalidSkipped = widget.repository.invalidScenarioCount;
 
-    return SafeArea(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+    return Scaffold(
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
               AppSpacing.md,
@@ -218,6 +219,7 @@ class _ScenarioCatalogueScreenState extends State<ScenarioCatalogueScreen> {
                   ),
           ),
         ],
+      ),
       ),
     );
   }

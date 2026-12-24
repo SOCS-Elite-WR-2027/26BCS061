@@ -49,6 +49,7 @@ class _ConversationScreenState extends State<ConversationScreen>
   final FocusNode _inputFocusNode = FocusNode();
   final SpeechInputService _speech = SpeechInputService();
   final ConversationDraftService _drafts = ConversationDraftService();
+  final ScrollController _messageScrollController = ScrollController();
 
   late final List<DialogueMessage> _messages = List.of(widget.initialMessages);
   FeedbackItem? _activeFeedback;
@@ -166,7 +167,19 @@ class _ConversationScreenState extends State<ConversationScreen>
     _inputController.dispose();
     _transcriptController.dispose();
     _inputFocusNode.dispose();
+    _messageScrollController.dispose();
     super.dispose();
+  }
+
+  void _scrollToLatestMessage() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_messageScrollController.hasClients) return;
+      _messageScrollController.animateTo(
+        _messageScrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   Future<void> _releaseSpeech() async {
@@ -223,6 +236,7 @@ class _ConversationScreenState extends State<ConversationScreen>
       }
     });
     _drafts.clear();
+    _scrollToLatestMessage();
   }
 
   void _sendText(String rawText, {required String sourceLabel}) {
@@ -253,6 +267,7 @@ class _ConversationScreenState extends State<ConversationScreen>
     });
     _drafts.clear();
     _inputFocusNode.requestFocus();
+    _scrollToLatestMessage();
   }
 
   void _sendCustomReply() {
@@ -367,160 +382,194 @@ class _ConversationScreenState extends State<ConversationScreen>
         ],
       ),
       body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: _messages.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
-                        child: Text(
-                          'This scenario could not be loaded fully. You can go back and choose another practice, or type a reply if you want to continue.',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: [
+              Expanded(
+                child: _messages.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(AppSpacing.lg),
+                          child: Text(
+                            'This scenario could not be loaded fully. You can go back and choose another practice, or type a reply if you want to continue.',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            textAlign: TextAlign.center,
                           ),
-                          textAlign: TextAlign.center,
+                        ),
+                      )
+                    : ListView.builder(
+                        controller: _messageScrollController,
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        itemCount: _messages.length,
+                        itemBuilder: (context, index) =>
+                            DialogueBubble(message: _messages[index]),
+                      ),
+              ),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: constraints.maxHeight * 0.55,
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (_inlineNotice != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            0,
+                            AppSpacing.md,
+                            AppSpacing.sm,
+                          ),
+                          child: Card(
+                            color: scheme.secondaryContainer
+                                .withValues(alpha: 0.45),
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppSpacing.sm),
+                              child: Text(
+                                _inlineNotice!,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: scheme.onSecondaryContainer,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      if (_activeFeedback != null)
+                        FeedbackPanel(
+                          feedback: _activeFeedback!,
+                          onDismiss: () =>
+                              setState(() => _activeFeedback = null),
+                        ),
+                      if (_wordingFeedback != null)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            0,
+                            AppSpacing.md,
+                            AppSpacing.sm,
+                          ),
+                          child: WordingFeedbackCard(
+                            feedback: _wordingFeedback!,
+                            onDisagree: () =>
+                                setState(() => _wordingFeedback = null),
+                            onSkip: () =>
+                                setState(() => _wordingFeedback = null),
+                          ),
+                        ),
+                      SpokenPracticePanel(
+                        enabled: widget.enableSpokenPractice,
+                        isListening: _isListening,
+                        isSupported: _speechSupported && !_speechInitFailed,
+                        statusMessage: _speechStatus,
+                        transcriptController: _transcriptController,
+                        onToggleListening: _toggleListening,
+                        onTranscriptChanged: (_) {},
+                        onUseTranscript: _useTranscript,
+                      ),
+                      if (widget.choices.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.md,
+                            AppSpacing.xs,
+                            AppSpacing.md,
+                            AppSpacing.sm,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                'Try a response (optional)',
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: scheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              for (final choice in widget.choices) ...[
+                                OutlinedButton(
+                                  onPressed: () => _selectChoice(choice),
+                                  style: OutlinedButton.styleFrom(
+                                    alignment: Alignment.centerLeft,
+                                  ),
+                                  child: Text(choice.label),
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                              ],
+                            ],
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.md,
+                          0,
+                          AppSpacing.md,
+                          AppSpacing.xs,
+                        ),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'You can stop or leave this conversation at any time.',
+                            style: theme.textTheme.bodySmall
+                                ?.copyWith(color: scheme.onSurfaceVariant),
+                          ),
                         ),
                       ),
-                    )
-                  : ListView.builder(
-                      padding: const EdgeInsets.all(AppSpacing.md),
-                      itemCount: _messages.length,
-                      itemBuilder: (context, index) =>
-                          DialogueBubble(message: _messages[index]),
-                    ),
-            ),
-            if (_inlineNotice != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.sm),
-                child: Card(
-                  color: scheme.secondaryContainer.withValues(alpha: 0.45),
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    child: Text(
-                      _inlineNotice!,
-                      style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSecondaryContainer),
-                    ),
+                    ],
                   ),
                 ),
               ),
-            if (_activeFeedback != null)
-              FeedbackPanel(
-                feedback: _activeFeedback!,
-                onDismiss: () => setState(() => _activeFeedback = null),
-              ),
-            if (_wordingFeedback != null)
-              Padding(
+              Container(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
-                  0,
-                  AppSpacing.md,
                   AppSpacing.sm,
-                ),
-                child: WordingFeedbackCard(
-                  feedback: _wordingFeedback!,
-                  onDisagree: () => setState(() => _wordingFeedback = null),
-                  onSkip: () => setState(() => _wordingFeedback = null),
-                ),
-              ),
-            SpokenPracticePanel(
-              enabled: widget.enableSpokenPractice,
-              isListening: _isListening,
-              isSupported: _speechSupported && !_speechInitFailed,
-              statusMessage: _speechStatus,
-              transcriptController: _transcriptController,
-              onToggleListening: _toggleListening,
-              onTranscriptChanged: (_) {},
-              onUseTranscript: _useTranscript,
-            ),
-            if (widget.choices.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
                   AppSpacing.md,
-                  AppSpacing.xs,
                   AppSpacing.md,
-                  AppSpacing.sm,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                decoration: BoxDecoration(
+                  color: scheme.surface,
+                  border: Border(
+                    top: BorderSide(
+                      color: scheme.outline.withValues(alpha: 0.4),
+                    ),
+                  ),
+                ),
+                child: Row(
                   children: [
-                    Text(
-                      'Try a response (optional)',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    Expanded(
+                      child: Semantics(
+                        textField: true,
+                        label: 'Write your own response',
+                        child: TextField(
+                          controller: _inputController,
+                          focusNode: _inputFocusNode,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _sendCustomReply(),
+                          decoration: const InputDecoration(
+                            hintText: 'Or type your own reply...',
+                            helperText: 'Text input is always available.',
+                          ),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: AppSpacing.xs),
-                    for (final choice in widget.choices) ...[
-                      OutlinedButton(
-                        onPressed: () => _selectChoice(choice),
-                        style: OutlinedButton.styleFrom(
-                          alignment: Alignment.centerLeft,
+                    const SizedBox(width: AppSpacing.sm),
+                    IconButton.filled(
+                      onPressed: _sendCustomReply,
+                      tooltip: AppStrings.sendReplyLabel,
+                      icon: const Icon(Icons.send_rounded),
+                      style: IconButton.styleFrom(
+                        minimumSize: const Size(
+                          AppSpacing.minTouchTarget,
+                          AppSpacing.buttonHeight,
                         ),
-                        child: Text(choice.label),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                    ],
+                    ),
                   ],
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'You can stop or leave this conversation at any time.',
-                  style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.md,
-                AppSpacing.sm,
-                AppSpacing.md,
-                AppSpacing.md,
-              ),
-              decoration: BoxDecoration(
-                color: scheme.surface,
-                border: Border(
-                  top: BorderSide(color: scheme.outline.withValues(alpha: 0.4)),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      textField: true,
-                      label: 'Write your own response',
-                      child: TextField(
-                        controller: _inputController,
-                        focusNode: _inputFocusNode,
-                        textInputAction: TextInputAction.send,
-                        onSubmitted: (_) => _sendCustomReply(),
-                        decoration: const InputDecoration(
-                          hintText: 'Or type your own reply...',
-                          helperText: 'Text input is always available.',
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
-                  IconButton.filled(
-                    onPressed: _sendCustomReply,
-                    tooltip: AppStrings.sendReplyLabel,
-                    icon: const Icon(Icons.send_rounded),
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size(
-                        AppSpacing.minTouchTarget,
-                        AppSpacing.buttonHeight,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

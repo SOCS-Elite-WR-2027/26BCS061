@@ -1,0 +1,6 @@
+analyzer:
+  errors:
+    # Flutter 3.50 deprecates package:flutter/material.dart in favour of
+    # package:material_ui/material_ui.dart. The app still targets the stable
+    # Flutter material library; revisit this migration separately.
+    deprecated_member_use: ignore

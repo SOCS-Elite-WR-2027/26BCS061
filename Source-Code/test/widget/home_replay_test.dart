@@ -24,15 +24,22 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        home: HomeScreen(
-          summary: summary,
-          onStartPractice: () {},
-          onSelectCategory: (_) {},
-          onReplaySession: (item) => replayed = item,
+        home: Scaffold(
+          body: HomeScreen(
+            summary: summary,
+            onStartPractice: () {},
+            onSelectCategory: (_) {},
+            onReplaySession: (item) => replayed = item,
+          ),
         ),
       ),
     );
 
+    await tester.scrollUntilVisible(
+      find.text('Declining a last-minute extra shift'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Declining a last-minute extra shift'), findsOneWidget);
     await tester.tap(find.widgetWithText(TextButton, 'Replay'));
     await tester.pump();

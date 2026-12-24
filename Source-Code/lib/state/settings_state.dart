@@ -1,5 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import '../models/app_settings.dart';
 import '../services/settings_storage_service.dart';
@@ -68,7 +67,9 @@ class SettingsState extends ChangeNotifier {
   }
 
   Future<void> resetToDefaults() async {
-    await _update(AppSettings.defaults);
+    _settings = AppSettings.defaults;
+    await _storage.clear();
+    notifyListeners();
   }
 
   Future<void> _update(AppSettings next) async {

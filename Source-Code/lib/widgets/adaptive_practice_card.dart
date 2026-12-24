@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../models/practice_goal.dart';
-import '../services/adaptive_practice_service.dart';
 import '../state/adaptive_practice_state.dart';
 import '../theme/app_theme.dart';
 
