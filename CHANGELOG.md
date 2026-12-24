@@ -4,6 +4,24 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ba7690f] - 2026-12-24 10:52:02 IST
+
+- **Progression**: `6399505` --> `ba7690f`
+- **Old Commit Hash**: `6399505`
+- **New Commit Hash**: `ba7690f`
+- **Timestamp (IST)**: `2026-12-24 10:52:02 IST`
+- **Commit Message**: `test: wait for snackbar animation before tapping undo`
+
+### Progression Summary
+Changed the scenario catalogue skip/undo widget test to call `pumpAndSettle()` after tapping Skip so the snackbar enters the viewport before the test taps Undo, then settle again before checking the restored scenario.
+Only the test file changed; it preserves the existing catalogue behaviour and makes the assertion deterministic on the 800x600 test surface.
+
+### Keylogger Report
+No newer keylogger log exists; the newest remains `setup/keylogger/Windows/logs/2026-12-23__20-00-27.log` (9083 bytes, last written 2026-12-23 20:20:01 IST), showing clipboard and typing activity in WhatsApp and the VS Code opencode window (`Common-Template`) and ending in repeated backspace input.
+The log remains local and was not committed.
+
+---
+
 ## [6399505] - 2026-12-24 10:47:20 IST
 
 - **Progression**: `1fc79af` --> `6399505`
