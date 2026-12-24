@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bc37531] - 2026-12-24 15:44:35 IST
+
+- **Progression**: `344f684` --> `fdbc5a4` --> `bc37531`
+- **Old Commit Hash**: `344f684`
+- **New Commit Hash**: `bc37531`
+- **Timestamp (IST)**: `2026-12-24 15:44:35 IST`
+- **Commit Message**: `Add helpful wording feedback and Add optional speech and flexible practice`
+
+### Progression Summary
+Updated `Source-Code/lib/models/feedback_report.dart` with `isUnderstandable`, `isDirect`, `isRespectful`, `maySoundHarsh`, `isUncertain`, and `whySuggestion` fields.
+Expanded `Source-Code/lib/services/feedback_service.dart` to accept short refusals without apologies, explain suggestions, mark uncertain feedback, and never guess feelings or personality.
+Added `Source-Code/lib/services/practice_recommender.dart` to suggest easier or harder practice based on completed exercises and self-check confidence.
+Updated `Source-Code/lib/screens/conversation_screen.dart` with **Hint**, **Skip**, **Disagree**, `(Uncertain)` indicator, `Why:` explanation, and a visible optional microphone button.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created while adding wording feedback and flexible practice controls.
+This commit records the feedback and optional-speech milestone following `344f684`.
+
+---
+
 ## [344f684] - 2026-12-24 15:40:07 IST
 
 - **Progression**: `ccfe3f1` --> `2182f32` --> `344f684`
