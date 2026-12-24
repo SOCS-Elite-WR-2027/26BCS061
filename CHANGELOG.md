@@ -4,6 +4,52 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0e3a768] - 2026-12-24 09:03:38 IST
+
+- **Progression**: `68fb019` --> `9cea8e5` --> `0e3a768`
+- **Old Commit Hash**: `68fb019`
+- **New Commit Hash**: `0e3a768`
+- **Timestamp (IST)**: `2026-12-24 09:03:38 IST`
+- **Commit Message**: `APK and documentation`
+
+### Progression Summary
+Updated README.md with setup steps, scenario coverage, feedback rules, privacy behaviour, actual test results, and known limitations.
+Added a documentation snapshot to CHANGELOG.md describing the APK build attempt and audit findings without overstating verification.
+Recorded that the release APK could not be produced because Flutter tooling and Android platform files are unavailable in this environment.
+Left existing application code unchanged and added no placeholder APK; verification commands and their actual failures are documented.
+
+### Keylogger Report
+The latest non-empty log `setup/keylogger/Windows/logs/2026-12-23__20-00-27.log` records VS Code/opencode activity including `git add .` typing, paste/backspace edits, and command prompt entry from this session.
+These actions align with the staging and documentation workflow for this commit; private chat content and non-application windows are excluded from this report.
+The log remains gitignored via `*.log`, and no private conversation content, secrets, or generated build files were staged.
+No newer non-empty log was present at commit time; this report is paired with direct inspection of the staged documentation files.
+
+---
+
+## [Documentation snapshot] - 2026-12-23 (not a commit progression entry)
+
+- **Scope:** APK build attempt plus README.md/CHANGELOG.md documentation of setup, scenario coverage, feedback rules, privacy behaviour, actual test results, and known limitations. No commit hash or keylogger report is attributed to this entry; see `README.md` for the full reference.
+
+### Setup and APK
+Documented Flutter (`>=3.3.0 <4.0.0`) setup, `flutter pub get`/`analyze`/`test`/`run`, and release APK build/copy steps to `apk/BoundaryBuddy.apk`.
+`flutter build apk --release` in `Source-Code/` **failed to execute** (`flutter` not in PATH, `CommandNotFoundException`, exit code 1); no APK artifact was created.
+`Source-Code/android/` and `Source-Code/ios/` platform projects and `pubspec.lock` are absent, so platform generation and mic permission setup (`RECORD_AUDIO`, iOS speech/mic usage descriptions) are documented as prerequisites.
+
+### Scenario coverage and feedback rules
+Documented 9 catalogue scenarios across 3 categories, 3 complete branching scripted graphs (`no_extra_shift`, `help_deadline`, `pressure_repeat`), and the known wiring gap: `ScenarioCatalogueScreen` is not connected to `DialogueEngine` in the UI.
+Documented transparent offline free-text keyword analysis with explicit ambiguous fallback, the 4-criterion assertiveness rubric recognising multiple valid styles, and observable-only wording feedback with uncertainty marking and Disagree/Skip.
+Documented opt-in spoken practice with editable transcript, text-only wording feedback, no vocal-tone/emotion inference, no background recording, and mic release on pause/exit/dispose/backgrounding.
+
+### Privacy behaviour and actual test results
+Documented local-only `shared_preferences` usage (settings, progress records including optional self-rating/note/takeaway, and a single conversation draft), in-memory-only phrase library, no cloud/network/analytics code, and "Reset progress"/"Delete all local data" controls.
+Recorded actual failures: `flutter analyze`, `flutter test`, `flutter build apk --release`, and `adb devices` all failed to execute (tools not in PATH); 9 added unit/widget test files remain unexecuted.
+Recorded that physical Android device testing, platform permission verification, dependency licence verification, and accessibility checks could not be performed; no clinical effectiveness is claimed.
+
+### Known limitations
+Outstanding: Flutter/ADB-enabled verification, Android/iOS platform files and mic permissions, catalogue-to-engine UI wiring, resolved dependency licences, on-device accessibility/large-text/contrast checks, and stricter minimisation of persisted reflection text.
+
+---
+
 ## [68fb019] - 2026-12-23 19:44:37 IST
 
 - **Progression**: `164cb00` --> `55c9939` --> `68fb019`
