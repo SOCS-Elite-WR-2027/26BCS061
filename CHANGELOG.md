@@ -4,6 +4,28 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [4bed5df] - 2026-12-24 15:29:16 IST
+
+- **Progression**: `42d7aed` --> `7704813` --> `4bed5df`
+- **Old Commit Hash**: `42d7aed`
+- **New Commit Hash**: `4bed5df`
+- **Timestamp (IST)**: `2026-12-24 15:29:16 IST`
+- **Commit Message**: `Check the setup and organise the code`
+
+### Progression Summary
+Checked the local environment (Git and agent skill ready; JDK 9 present; Flutter, Android SDK, and Gradle missing on `PATH`).
+Added pure Dart models in `Source-Code/lib/models/` for scenarios, dialogue nodes, response options, feedback reports, practice sessions, and user preferences.
+Added UI-independent services in `Source-Code/lib/services/` (`conversation_engine.dart`, `feedback_service.dart`, `storage_service.dart`, `speech_service.dart`) and state in `lib/state/app_state.dart`.
+Created placeholder folders for `screens/`, `widgets/`, `theme/`, and `data/` using BSD-3-Clause offline-first choices with zero paid APIs.
+
+### Keylogger Report
+`setup/keylogger/Windows/logs/2026-12-24__14-54-27.log` remains the latest log file in `setup/keylogger/Windows/logs/`.
+It only contains the earlier short session starting at `2026-12-24T14:54:27` across VS Code (`PROMPT.md`, the log file) and Chrome WhatsApp.
+No newer `.log` file was created during the setup check and code organisation step.
+This commit records the organised `Source-Code/lib/` scaffold following `42d7aed`.
+
+---
+
 ## [42d7aed] - 2026-12-24 15:24:36 IST
 
 - **Progression**: `bffc8a2` --> `bd9561f` --> `42d7aed`
