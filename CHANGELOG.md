@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [61cc952] - 2026-12-24 12:01:03 IST
+
+- **Progression**: `ba7690f` --> `61cc952`
+- **Old Commit Hash**: `ba7690f`
+- **New Commit Hash**: `61cc952`
+- **Timestamp (IST)**: `2026-12-24 12:01:03 IST`
+- **Commit Message**: `docs: document verified release APK, CI results, and known limitations`
+
+### Progression Summary
+Rewrote the root, `Source-Code/`, `apk/`, `assets/`, `setup/`, and `setup/keylogger/` READMEs to document the actual live UI versus implemented-but-unwired catalogue, dialogue engine, and rubric, plus honest privacy, deletion, reminder, and spoken-practice limits.
+Recorded the real GitHub Actions run `51517095248` results (analyze clean, 26/26 tests passed, release built), the published `v0.1.0` release asset `BoundaryBuddy.apk` at 51,987,310 bytes with SHA-256 `c105654d37ef9452319e643a9080ba5d72dc66645041515d757e0fbaa4fb99eb`, and minSdk 24 from the Flutter 3.50.4 template.
+Stated plainly that no physical-device install, speech runtime test, accessibility check, or screenshots were captured, and that GitHub asset download was too slow to finish locally so the checksum is the CI value. No code or configuration changed.
+
+### Keylogger Report
+The newest available log remains `setup/keylogger/Windows/logs/2026-12-23__20-00-27.log` (9083 bytes, last written 2026-12-23 20:20:01 IST).
+It records clipboard copy/paste and typing across WhatsApp and the VS Code opencode window (`Common-Template`), ending with repeated backspace input; no newer session log was produced, and no log content was committed.
+
+---
+
 ## [ba7690f] - 2026-12-24 10:52:02 IST
 
 - **Progression**: `6399505` --> `ba7690f`
