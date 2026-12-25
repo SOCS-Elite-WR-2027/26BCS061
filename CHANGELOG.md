@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [446795a] - 2026-12-25 19:20:19 IST
+
+- **Progression**: `0bc95d4` --> `446795a`
+- **Old Commit Hash**: `0bc95d4`
+- **New Commit Hash**: `446795a`
+- **Timestamp (IST)**: `2026-12-25 19:20:19 IST`
+- **Commit Message**: `chore: move .agents to repo root and update skill paths`
+
+### Progression Summary
+Moved the `.agents/` directory from `setup/.agents/` to the repository root so skills live directly at `.agents/skills/`.
+Updated `opencode.json` so the `skills` path points to `./.agents/skills`, re-registering `commit-progression-changelog-builder`.
+Updated references in `setup/AGENTS.md` and `setup/COMMIT_COMMAND.md` to match the new root `.agents/skills/` path.
+
+### Keylogger Report
+No `.log` files were found in `setup/keylogger/Windows/logs/` for this session (the directory contains only `.gitkeep`).
+Because no keylogger session log was recorded, no typing comparison could be performed against commit `446795a`.
+Start the keylogger in `setup/keylogger/Windows/` before future sessions if you want keylogger reports included.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
