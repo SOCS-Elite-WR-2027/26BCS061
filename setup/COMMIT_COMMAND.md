@@ -1,4 +1,4 @@
-Use the `commit-progression-changelog-builder` skill (`setup/.agents/skills/commit-progression-changelog-builder/SKILL.md`) for this commit.
+Use the `commit-progression-changelog-builder` skill (`.agents/skills/commit-progression-changelog-builder/SKILL.md`) for this commit.
 
 Follow it exactly:
 

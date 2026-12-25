@@ -3,10 +3,10 @@
 ## Commit workflow — required for every commit
 
 Every commit in this repository **must** use the
-[`commit-progression-changelog-builder`](setup/.agents/skills/commit-progression-changelog-builder/SKILL.md)
+[`commit-progression-changelog-builder`](../.agents/skills/commit-progression-changelog-builder/SKILL.md)
 skill:
 
-> `setup/.agents/skills/commit-progression-changelog-builder/SKILL.md`
+> `.agents/skills/commit-progression-changelog-builder/SKILL.md`
 
 For each commit:
 
@@ -17,13 +17,13 @@ For each commit:
 4. Commit `CHANGELOG.md` **separately** as `docs(changelog): record progression for <hash>`.
 5. **Push both commits to `origin`.**
 
-The agent lives only in `setup/` — there is no root `.agents/` or `keylogger/` copy. The single
-root `opencode.json` wires it up: `skills` points at `./setup/.agents/skills`, `instructions`
+The skill lives in the root `.agents/` folder — there is no `setup/.agents/` copy. The single
+root `opencode.json` wires it up: `skills` points at `./.agents/skills`, `instructions`
 loads this file, and `commands.commit` defines `/commit` from `setup/COMMIT_COMMAND.md`.
 
 Keylogger sessions live in `setup/keylogger/Windows/logs/`; the newest `.log` supplies the
 Keylogger Report. The bundled helper is
-`setup/.agents/skills/commit-progression-changelog-builder/scripts/update_changelog.py`
+`.agents/skills/commit-progression-changelog-builder/scripts/update_changelog.py`
 (`--from-git --summary "..." --keylog-comparison "..." --auto-commit --auto-push`, with
 `--keylog-dir setup/keylogger/Windows/logs` if needed).
 
